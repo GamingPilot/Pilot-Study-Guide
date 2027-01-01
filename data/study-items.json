@@ -1,0 +1,290 @@
+[
+  {
+    "level": "PPL",
+    "category": "Aerodynamics",
+    "source": "PHAK Ch. 4–5",
+    "topic": "Four Forces & Unaccelerated Flight",
+    "prompt": "In straight-and-level, unaccelerated flight, how do the four forces relate?",
+    "answer": "Lift equals weight and thrust equals drag (net force is zero, so velocity and heading remain constant)."
+  },
+  {
+    "level": "PPL",
+    "category": "Aerodynamics",
+    "source": "PHAK Ch. 5",
+    "topic": "Left-Turning Tendencies",
+    "prompt": "Name the four left-turning tendencies in a clockwise-rotating (from the cockpit) prop airplane and when each is strongest.",
+    "answer": "1) Torque (high power, low airspeed), 2) P-factor (high angle of attack, descending blade produces more thrust), 3) Spiraling slipstream (high power, low airspeed hitting the left side of the vertical stabilizer), 4) Gyroscopic precession (rapid pitch/yaw changes)."
+  },
+  {
+    "level": "PPL",
+    "category": "Aerodynamics",
+    "source": "PHAK Ch. 5",
+    "topic": "Load Factor & Stall Speed",
+    "prompt": "How does bank angle affect stall speed in level, coordinated flight?",
+    "answer": "Stall speed increases with the square root of load factor (Vs_banked = Vs × √n). At 60° bank (2G), stall speed increases by ~41%."
+  },
+  {
+    "level": "PPL",
+    "category": "Aerodynamics",
+    "source": "PHAK Ch. 5",
+    "topic": "Weight & CG Effects on Stability",
+    "prompt": "Compare a forward CG versus an aft CG in terms of stall speed, cruise speed, and stability.",
+    "answer": "Forward CG: more stable, higher stall speed, lower cruise speed, more elevator back pressure needed to flare. Aft CG: less stable, lower stall speed, higher cruise speed, harder to recover from a stall/spin."
+  },
+  {
+    "level": "PPL",
+    "category": "Regulations",
+    "source": "14 CFR § 61.113",
+    "topic": "Private Pilot Privileges & Pro-Rata Share",
+    "prompt": "When may a private pilot accept money for a flight?",
+    "answer": "Only when sharing operating expenses (fuel, oil, airport expenditures, rental fees) no less than pro rata with passengers when the pilot has a common purpose. Exceptions include incidental to business (no passengers/property for hire), charitable events (§ 91.146), aircraft sales demos (>200 hrs), and glider towing."
+  },
+  {
+    "level": "PPL",
+    "category": "Airspace & Weather",
+    "source": "PHAK Ch. 15 / § 91.155",
+    "topic": "Basic VFR Weather Minimums (Class E)",
+    "prompt": "What are the VFR visibility and cloud-clearance minimums in Class E airspace below 10,000 ft MSL vs. at or above 10,000 ft MSL?",
+    "answer": "Below 10,000 ft MSL: 3 SM visibility, 500 ft below, 1,000 ft above, 2,000 ft horizontal. At/above 10,000 ft MSL: 5 SM visibility, 1,000 ft below, 1,000 ft above, 1 SM horizontal."
+  },
+  {
+    "level": "PPL",
+    "category": "Weather",
+    "source": "PHAK Ch. 12",
+    "topic": "Stages of a Thunderstorm",
+    "prompt": "What are the three stages of a thunderstorm lifecycle and the defining characteristic of each?",
+    "answer": "1) Cumulus (continuous updrafts), 2) Mature (updrafts and downdrafts simultaneously; precipitation begins—most hazardous stage), 3) Dissipating (predominantly downdrafts as the storm decays)."
+  },
+  {
+    "level": "PPL",
+    "category": "Aeromedical",
+    "source": "PHAK Ch. 17",
+    "topic": "I'M SAFE Checklist",
+    "prompt": "What does the I'M SAFE personal readiness checklist stand for?",
+    "answer": "Illness, Medication, Stress, Alcohol, Fatigue, Emotion (or Eating)."
+  },
+  {
+    "level": "IR",
+    "category": "Instrument Flying",
+    "source": "IFHB Ch. 6",
+    "topic": "Primary & Supporting Method",
+    "prompt": "In straight-and-level constant-airspeed instrument flight, which instruments are primary for pitch, bank, and power?",
+    "answer": "Pitch: Altimeter. Bank: Heading Indicator (or turn coordinator if HI fails). Power: Airspeed Indicator."
+  },
+  {
+    "level": "IR",
+    "category": "Regulations",
+    "source": "14 CFR § 61.57(c)",
+    "topic": "IFR Currency (6-HITS)",
+    "prompt": "What must you log within the preceding 6 calendar months to act as PIC under IFR?",
+    "answer": "At least 6 instrument approaches, holding procedures and tasks, and intercepting and tracking courses through the use of navigational electronic systems."
+  },
+  {
+    "level": "IR",
+    "category": "Regulations",
+    "source": "14 CFR § 91.169",
+    "topic": "Alternate Airport Requirements (1-2-3 Rule)",
+    "prompt": "When is an alternate airport required on an IFR flight plan?",
+    "answer": "If, from 1 hour before to 1 hour after ETA, the weather reports/forecasts indicate ceilings less than 2,000 ft OR visibility less than 3 SM."
+  },
+  {
+    "level": "IR",
+    "category": "Regulations",
+    "source": "14 CFR § 91.169",
+    "topic": "Standard Alternate Weather Minimums",
+    "prompt": "Assuming no non-standard 'NA' or alternate minimums symbol on the chart, what are standard alternate weather minimums for precision and non-precision approaches?",
+    "answer": "Precision approach: 600 ft ceiling and 2 SM visibility. Non-precision approach: 800 ft ceiling and 2 SM visibility."
+  },
+  {
+    "level": "IR",
+    "category": "Regulations",
+    "source": "14 CFR § 91.185",
+    "topic": "Lost Communications (AVE-F & MEA)",
+    "prompt": "If two-way radio comms fail in IMC, what route and altitude do you fly?",
+    "answer": "Route (AVE-F): Assigned, Vectored, Expected, Filed. Altitude (highest of): Minimum en route altitude (MEA), Expected altitude, or Assigned altitude."
+  },
+  {
+    "level": "IR",
+    "category": "Approaches",
+    "source": "IFHB / IPH",
+    "topic": "LPV vs. ILS Guidance",
+    "prompt": "What is the key guidance difference between an LPV approach and an ILS approach?",
+    "answer": "LPV uses SBAS/WAAS satellite-based angular vertical guidance (flown to a DA), while ILS uses ground-based VHF localizer and UHF glideslope transmitters."
+  },
+  {
+    "level": "IR",
+    "category": "Holds",
+    "source": "IFHB Ch. 10 / AIM",
+    "topic": "Holding Entry Procedures & Leg Timing",
+    "prompt": "Name the three standard holding entries and the standard inbound leg time below and above 14,000 ft MSL.",
+    "answer": "Entries: Direct, Teardrop, Parallel. Inbound leg time (no wind): 1 minute at/below 14,000 ft MSL; 1.5 minutes above 14,000 ft MSL."
+  },
+  {
+    "level": "IR",
+    "category": "Spatial Disorientation",
+    "source": "IFHB Ch. 3",
+    "topic": "Vestibular Illusions",
+    "prompt": "Explain 'The Leans' and the 'Graveyard Spiral' illusions.",
+    "answer": "The Leans: entering a bank slowly below the sensory threshold, then rolling level quickly makes the pilot feel banked the opposite way. Graveyard Spiral: prolonged coordinated turn feels like level flight; rolling level feels like turning the opposite direction, tempting the pilot back into the turn."
+  },
+  {
+    "level": "CPL",
+    "category": "Regulations",
+    "source": "14 CFR § 61.133 / Part 119",
+    "topic": "Holding Out & Common vs. Private Carriage",
+    "prompt": "What are the four elements that define common carriage?",
+    "answer": "1) A holding out of a willingness to, 2) transport persons or property, 3) from place to place, 4) for compensation or hire."
+  },
+  {
+    "level": "CPL",
+    "category": "Aerodynamics",
+    "source": "PHAK Ch. 5",
+    "topic": "Accelerated Stalls & Maneuvering Speed (Va)",
+    "prompt": "Why does maneuvering speed (Va) decrease as aircraft weight decreases?",
+    "answer": "A lighter aircraft requires less angle of attack to maintain level flight and accelerates more rapidly to its limit load factor; to stall before exceeding limit load factor, the airspeed must be lower."
+  },
+  {
+    "level": "CPL",
+    "category": "Maneuvers",
+    "source": "AFH Ch. 9",
+    "topic": "Chandelles vs. Lazy Eights",
+    "prompt": "What is the primary goal of a Chandelle compared to a Lazy Eight?",
+    "answer": "Chandelle: maximum-performance 180° climbing turn ending just above stall speed at the highest possible altitude. Lazy Eight: coordinated, symmetrical energy-management maneuver combining constantly changing pitch, bank, and airspeed across two 180° turns."
+  },
+  {
+    "level": "CPL",
+    "category": "Maneuvers",
+    "source": "AFH Ch. 9",
+    "topic": "Pivotal Altitude Formula",
+    "prompt": "How do you estimate pivotal altitude for eights-on-pylons?",
+    "answer": "Pivotal Altitude (AGL) ≈ Groundspeed (knots)² ÷ 11.3 (or Groundspeed (mph)² ÷ 15)."
+  },
+  {
+    "level": "CPL",
+    "category": "Systems",
+    "source": "PHAK Ch. 7",
+    "topic": "Constant-Speed Propeller Control",
+    "prompt": "When changing power on a constant-speed propeller, why do you increase RPM before manifold pressure and reduce manifold pressure before RPM?",
+    "answer": "To avoid over-stressing the engine with high manifold pressure at low RPM (detonation/excessive internal cylinder pressure)."
+  },
+  {
+    "level": "CPL",
+    "category": "Operations",
+    "source": "14 CFR § 91.211",
+    "topic": "Supplemental Oxygen Requirements",
+    "prompt": "What are the supplemental oxygen rules for unpressurized aircraft at 12,500 ft, 14,000 ft, and 15,000 ft MSL?",
+    "answer": "12,500–14,000 ft: crew uses O₂ after 30 minutes. Above 14,000 ft: crew uses O₂ continuously. Above 15,000 ft: every occupant must be provided with O₂."
+  },
+  {
+    "level": "CFI",
+    "category": "FOI",
+    "source": "AIH Ch. 3",
+    "topic": "Laws of Learning (REEPIR)",
+    "prompt": "Name Thorndike's six Laws of Learning.",
+    "answer": "Readiness, Exercise, Effect, Primacy, Intensity, and Recency."
+  },
+  {
+    "level": "CFI",
+    "category": "FOI",
+    "source": "AIH Ch. 3",
+    "topic": "Domains of Learning & Levels (RUAC)",
+    "prompt": "What are the four levels of learning in the cognitive domain (RUAC)?",
+    "answer": "Rote, Understanding, Application, and Correlation."
+  },
+  {
+    "level": "CFI",
+    "category": "FOI",
+    "source": "AIH Ch. 1",
+    "topic": "Defense Mechanisms (DR FDR CPR)",
+    "prompt": "List the eight common defense mechanisms students use to protect their ego.",
+    "answer": "Denial, Repression, Fantasy, Displacement, Rationalization, Compensation, Projection, and Reaction Formation."
+  },
+  {
+    "level": "CFI",
+    "category": "FOI",
+    "source": "AIH Ch. 1",
+    "topic": "Maslow's Hierarchy of Needs",
+    "prompt": "List Maslow's Hierarchy of Needs from bottom (most basic) to top.",
+    "answer": "Physiological, Safety & Security, Love & Belonging, Self-Esteem, Cognitive/Aesthetic (in extended models), and Self-Actualization."
+  },
+  {
+    "level": "CFI",
+    "category": "Regulations",
+    "source": "14 CFR § 61.195",
+    "topic": "CFI Flight Time & Student Limitations",
+    "prompt": "How many hours of flight training may a CFI give in any 24-consecutive-hour period?",
+    "answer": "No more than 8 hours of flight training."
+  },
+  {
+    "level": "CFI",
+    "category": "Endorsements",
+    "source": "14 CFR § 61.87 / AC 61-65",
+    "topic": "Pre-Solo Requirements",
+    "prompt": "What three things must a student pilot complete before initial solo flight?",
+    "answer": "1) Pass a pre-solo aeronautical knowledge test reviewed by the CFI, 2) receive and log flight training in required § 61.87 maneuvers/procedures, and 3) receive a solo endorsement (valid for 90 days) in their logbook."
+  },
+  {
+    "level": "CFII",
+    "category": "Teaching IFR",
+    "source": "IFHB Ch. 6",
+    "topic": "Partial Panel Teaching Strategy",
+    "prompt": "When teaching partial panel after an attitude indicator failure, what scan adjustment should you emphasize?",
+    "answer": "Anchor pitch to altimeter/VSI/ASI trends and bank to the turn coordinator (or slip/skid + compass/HI trends) using smaller control inputs and a faster, disciplined crosscheck."
+  },
+  {
+    "level": "CFII",
+    "category": "Teaching IFR",
+    "source": "IFHB / AIH",
+    "topic": "Common Student Errors on Approaches",
+    "prompt": "What causes students to chase the localizer or glideslope near the missed approach point?",
+    "answer": "Angular sensitivity increases as distance to the antenna decreases. Teach small, timely heading/pitch corrections (1°–2° or 100 fpm) and proactive cross-checking before full-scale deflection develops."
+  },
+  {
+    "level": "CFII",
+    "category": "Regulations",
+    "source": "14 CFR § 61.51(h) / § 61.65",
+    "topic": "Logging Instrument Training Time",
+    "prompt": "What must a CFII include in a student's logbook endorsement/entry when giving instrument training?",
+    "answer": "Date, total flight time/instrument time, location/approach details, type of training given, and the instructor's signature, certificate number, and expiration/recency date per § 61.197."
+  },
+  {
+    "level": "MEI",
+    "category": "Multi-Engine Aero",
+    "source": "AFH Ch. 13",
+    "topic": "Critical Engine Factors (PAST)",
+    "prompt": "On a conventional twin (both props turning clockwise from the cockpit), which engine is critical and why (PAST)?",
+    "answer": "The left engine is critical. Failing it leaves the right engine producing yaw/roll via: P-factor (descending right blade further from CG), Accelerated slipstream (less lift on left wing), Spiraling slipstream (hits left side of fin), and Torque (rolls left)."
+  },
+  {
+    "level": "MEI",
+    "category": "Multi-Engine Aero",
+    "source": "AFH Ch. 13",
+    "topic": "Vmc Definition & Key Factors (SMACFUM)",
+    "prompt": "What is Vmc and how does each factor in SMACFUM affect it?",
+    "answer": "Minimum controllable airspeed with the critical engine inoperative. Higher Vmc occurs with: Standard day/sea level (high density), Max takeoff power on operative engine, Aft CG, Critical engine windmilling, Flaps/gear retracted (drag/stabilizing effects vary by design—verify per certification), Unfavorable bank away from operative engine, Most unfavorable weight (light weight increases Vmc)."
+  },
+  {
+    "level": "MEI",
+    "category": "Multi-Engine Aero",
+    "source": "AFH Ch. 13",
+    "topic": "Zero Sideslip vs. Wings Level",
+    "prompt": "Why is a ~2°–5° bank into the operative engine (zero sideslip) more efficient than wings level after an engine failure?",
+    "answer": "Wings-level requires more rudder and creates sideslip drag against the fuselage. Banking ~2°–5° into the good engine uses a horizontal component of lift to offset asymmetric thrust, reducing rudder deflection and parasite drag to maximize climb performance (Vyse)."
+  },
+  {
+    "level": "MEI",
+    "category": "Multi-Engine Perf",
+    "source": "AFH Ch. 13",
+    "topic": "Vxse, Vyse, and Vmc Stall Interaction",
+    "prompt": "Why is it dangerous to pitch for climb if airspeed decays toward Vmc, and what is the immediate recovery?",
+    "answer": "Approaching Vmc risks loss of directional control (yaw/roll toward the dead engine). Immediately reduce power on the operative engine and pitch down to regain airspeed above Vmc before re-applying power."
+  },
+  {
+    "level": "MEI",
+    "category": "Multi-Engine Ops",
+    "source": "AFH Ch. 13",
+    "topic": "Engine Failure Verification & Drill",
+    "prompt": "Explain the standard 'Identify, Verify, Feather' sequence after an engine failure in flight.",
+    "answer": "Maintain aircraft control and pitch for Vyse. Identify the dead engine ('dead foot, dead engine'), Verify by retarding that throttle smoothly to confirm no loss of thrust, then Feather/secure per checklist—never rush feathering the wrong engine."
+  }
+]
