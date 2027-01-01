@@ -10,10 +10,10 @@
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
     header { padding: 1.25rem 1.5rem; border-bottom: 1px solid #334155; }
     header h1 { margin: 0 0 0.25rem; font-size: 1.5rem; }
-    main { max-width: 1100px; margin: 0 auto; padding: 1.25rem 1.5rem 3rem; display: grid; gap: 1rem; }
+    main { max-width: 960px; margin: 0 auto; padding: 1.25rem 1.5rem 3rem; display: grid; gap: 1rem; }
     .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
     select, input, button { padding: 0.55rem 0.75rem; border-radius: 0.5rem; border: 1px solid #475569; background: var(--card); color: var(--text); font-size: 0.9rem; }
-    input[type="search"] { flex: 1 1 200px; }
+    input[type="search"] { flex: 1 1 180px; }
     button { cursor: pointer; }
     button:hover { border-color: var(--accent); }
     button.active { border-color: var(--accent); background: #0c4a6e; }
@@ -21,25 +21,21 @@
     button.btn-ok.selected { background: #14532d; }
     button.btn-warn { border-color: var(--warn); }
     button.btn-warn.selected { background: #78350f; }
-    .stats { color: var(--muted); font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
-    .focus-wrap { max-width: 760px; width: 100%; margin: 0 auto; display: grid; gap: 0.9rem; }
-    .card { background: var(--card); border: 1px solid #334155; border-radius: 0.85rem; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.65rem; }
-    .focus-wrap .card { padding: 1.75rem; min-height: 260px; }
+    .stats { color: var(--muted); font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; }
+    .focus-wrap { max-width: 780px; width: 100%; margin: 0 auto; display: grid; gap: 0.9rem; }
+    .card { background: var(--card); border: 1px solid #334155; border-radius: 0.85rem; padding: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; }
+    .focus-wrap .card { min-height: 270px; }
     .card.mastered { border-color: var(--ok); }
     .card.review { border-color: var(--warn); }
-    .meta { color: var(--accent); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
-    .card h3 { margin: 0; font-size: 1.05rem; }
-    .focus-wrap .card h3 { font-size: 1.3rem; }
-    .card p { margin: 0; line-height: 1.5; }
-    .focus-wrap .card p { font-size: 1.05rem; }
-    .actions { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.25rem; }
-    .actions button { font-size: 0.85rem; padding: 0.45rem 0.7rem; }
+    .meta { color: var(--accent); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+    .card h2, .card h3 { margin: 0; }
+    .card p { margin: 0; line-height: 1.55; font-size: 1.05rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem; }
     .focus-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: center; }
-    .answer { margin-top: 0.5rem; padding-top: 0.7rem; border-top: 1px dashed #475569; display: none; line-height: 1.5; color: #e2e8f0; }
+    .answer { margin-top: 0.5rem; padding-top: 0.75rem; border-top: 1px dashed #475569; display: none; line-height: 1.55; color: #e2e8f0; }
     .answer.show { display: block; }
-    .source { color: var(--muted); font-size: 0.8rem; }
-    .hint { color: var(--muted); font-size: 0.78rem; text-align: center; }
+    .source { color: var(--muted); font-size: 0.82rem; margin: 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1rem; }
   </style>
 </head>
 <body>
@@ -50,9 +46,9 @@
 
   <main>
     <div class="controls">
-      <button id="focusModeBtn" type="button" class="active">1-at-a-Time</button>
-      <button id="gridModeBtn" type="button">Grid View</button>
-      <button id="autoAdvanceBtn" type="button">Auto-advance: Off</button>
+      <button id="focusBtn" type="button" class="active">1-at-a-Time</button>
+      <button id="gridBtn" type="button">All Cards (Grid)</button>
+      <button id="autoBtn" type="button">Auto-advance: Off</button>
       <select id="levelFilter">
         <option value="ALL">All Levels (PPL–MEI)</option>
         <option value="PPL">PPL</option>
@@ -67,13 +63,12 @@
       </select>
       <select id="statusFilter">
         <option value="ALL">All Progress</option>
-        <option value="REVIEW">Needs Review</option>
+        <option value="REVIEW">Needs Study</option>
         <option value="MASTERED">Mastered</option>
         <option value="UNSEEN">Unmarked</option>
       </select>
-      <input id="searchInput" type="search" placeholder="Search topic, acronym, FAR..." />
+      <input id="searchInput" type="search" placeholder="Search topic, FAR..." />
       <button id="shuffleBtn" type="button">Shuffle</button>
-      <button id="revealAllBtn" type="button" style="display:none;">Toggle All Answers</button>
     </div>
 
     <div id="stats" class="stats">Loading study bank...</div>
@@ -84,11 +79,10 @@
     const STORAGE_KEY = "pilot_study_progress_v1";
     let items = [];
     let progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    let viewMode = "focus"; // "focus" or "grid"
+    let mode = "focus";
     let autoAdvance = false;
-    let currentIndex = 0;
-    let focusAnswerShown = false;
-    let showAllGrid = false;
+    let index = 0;
+    let showAnswer = false;
 
     const containerEl = document.getElementById("container");
     const statsEl = document.getElementById("stats");
@@ -96,15 +90,14 @@
     const catEl = document.getElementById("categoryFilter");
     const statusEl = document.getElementById("statusFilter");
     const searchEl = document.getElementById("searchInput");
-    const focusBtn = document.getElementById("focusModeBtn");
-    const gridBtn = document.getElementById("gridModeBtn");
-    const autoAdvanceBtn = document.getElementById("autoAdvanceBtn");
-    const revealAllBtn = document.getElementById("revealAllBtn");
+    const focusBtn = document.getElementById("focusBtn");
+    const gridBtn = document.getElementById("gridBtn");
+    const autoBtn = document.getElementById("autoBtn");
 
     const itemId = (item) => `${item.level}|${item.topic}`;
-    const escapeAttr = (str) => str.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    const esc = (str) => String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 
-    function getFiltered() {
+    function filteredItems() {
       const lvl = levelEl.value;
       const cat = catEl.value;
       const st = statusEl.value;
@@ -119,20 +112,25 @@
       });
     }
 
-    function saveProgress(id, state, advance = false) {
+    function setMark(id, state) {
       if (progress[id] === state) delete progress[id];
       else progress[id] = state;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
 
-      if (viewMode === "focus" && advance) {
-        const filtered = getFiltered();
-        focusAnswerShown = false;
-        if (filtered.length > 0 && currentIndex >= filtered.length) {
-          currentIndex = filtered.length - 1;
-        } else if (filtered.length > 0 && statusEl.value === "ALL") {
-          currentIndex = (currentIndex + 1) % filtered.length;
-        }
+      if (mode === "focus" && autoAdvance) {
+        const list = filteredItems();
+        showAnswer = false;
+        if (list.length && index >= list.length) index = list.length - 1;
+        else if (list.length && statusEl.value === "ALL") index = (index + 1) % list.length;
       }
+      render();
+    }
+
+    function step(delta) {
+      const list = filteredItems();
+      if (!list.length) return;
+      index = (index + delta + list.length) % list.length;
+      showAnswer = false;
       render();
     }
 
@@ -142,96 +140,73 @@
         cats.map(c => `<option value="${c}">${c}</option>`).join("");
     }
 
-    function setMode(mode) {
-      viewMode = mode;
-      focusBtn.classList.toggle("active", mode === "focus");
-      gridBtn.classList.toggle("active", mode === "grid");
-      revealAllBtn.style.display = mode === "grid" ? "inline-block" : "none";
-      focusAnswerShown = false;
-      render();
-    }
-
-    function stepCard(delta) {
-      const filtered = getFiltered();
-      if (!filtered.length) return;
-      currentIndex = (currentIndex + delta + filtered.length) % filtered.length;
-      focusAnswerShown = false;
-      render();
-    }
-
     function render() {
-      const filtered = getFiltered();
-      if (currentIndex >= filtered.length) currentIndex = 0;
+      const list = filteredItems();
+      if (index >= list.length) index = 0;
 
-      const masteredCount = filtered.filter(i => progress[itemId(i)] === "MASTERED").length;
-      const reviewCount = filtered.filter(i => progress[itemId(i)] === "REVIEW").length;
-      statsEl.innerHTML = `<span>${filtered.length} of ${items.length} cards • ${masteredCount} mastered • ${reviewCount} need review</span>` +
-        (viewMode === "focus" && filtered.length ? `<span>Card ${currentIndex + 1} of ${filtered.length}</span>` : "");
+      const mastered = list.filter(i => progress[itemId(i)] === "MASTERED").length;
+      const review = list.filter(i => progress[itemId(i)] === "REVIEW").length;
+      statsEl.innerHTML =
+        `<span>${list.length} matching • ${mastered} mastered • ${review} need study</span>` +
+        (mode === "focus" && list.length ? `<span>Question ${index + 1} of ${list.length}</span>` : "");
 
-      if (!filtered.length) {
-        containerEl.innerHTML = `<p class="stats">No matching study cards. Try changing your filters.</p>`;
+      if (!list.length) {
+        containerEl.innerHTML = `<p class="source">No questions match those filters.</p>`;
         return;
       }
 
-      if (viewMode === "focus") {
-        const item = filtered[currentIndex];
+      if (mode === "focus") {
+        const item = list[index];
         const id = itemId(item);
         const state = progress[id] || "";
-        const cardClass = state === "MASTERED" ? "mastered" : state === "REVIEW" ? "review" : "";
+        const cls = state === "MASTERED" ? "mastered" : state === "REVIEW" ? "review" : "";
         containerEl.innerHTML = `
           <div class="focus-wrap">
-            <article class="card ${cardClass}">
+            <article class="card ${cls}">
               <div class="meta">${item.level} • ${item.category || "General"} • ${item.source}</div>
-              <h3>${item.topic}</h3>
+              <h2>${item.topic}</h2>
               <p>${item.prompt}</p>
               <div class="actions">
-                <button type="button" onclick="focusAnswerShown = !focusAnswerShown; render();">
-                  ${focusAnswerShown ? "Hide Answer" : "Show Answer"}
-                </button>
-                <button type="button" class="btn-ok ${state === "MASTERED" ? "selected" : ""}" onclick="saveProgress('${escapeAttr(id)}', 'MASTERED', autoAdvance)">
-                  ${state === "MASTERED" ? "✓ Mastered (click to clear)" : "Mastered"}
-                </button>
-                <button type="button" class="btn-warn ${state === "REVIEW" ? "selected" : ""}" onclick="saveProgress('${escapeAttr(id)}', 'REVIEW', autoAdvance)">
-                  ${state === "REVIEW" ? "⚑ Needs Study (click to clear)" : "Needs Study"}
-                </button>
+                <button type="button" onclick="showAnswer = !showAnswer; render();">${showAnswer ? "Hide Answer" : "Show Answer"}</button>
+                <button type="button" class="btn-ok ${state === "MASTERED" ? "selected" : ""}" onclick="setMark('${esc(id)}', 'MASTERED')">${state === "MASTERED" ? "✓ Mastered (click to undo)" : "Mastered"}</button>
+                <button type="button" class="btn-warn ${state === "REVIEW" ? "selected" : ""}" onclick="setMark('${esc(id)}', 'REVIEW')">${state === "REVIEW" ? "⚑ Needs Study (click to undo)" : "Needs Study"}</button>
               </div>
-              <div class="answer ${focusAnswerShown ? "show" : ""}">${item.answer}</div>
+              <div class="answer ${showAnswer ? "show" : ""}">${item.answer}</div>
             </article>
             <div class="focus-nav">
-              <button type="button" onclick="stepCard(-1)">← Previous</button>
-              <span class="hint">Click buttons to mark/clear • Optional keys: Space = Answer • ←/→ = Move • G/R = Mark</span>
-              <button type="button" onclick="stepCard(1)">Next →</button>
+              <button type="button" onclick="step(-1)">← Previous Question</button>
+              <button type="button" onclick="step(1)">Next Question →</button>
             </div>
           </div>
         `;
       } else {
-        containerEl.innerHTML = `<div class="grid">` + filtered.map((item, idx) => {
+        containerEl.innerHTML = `<div class="grid">` + list.map((item, i) => {
           const id = itemId(item);
           const state = progress[id] || "";
-          const cardClass = state === "MASTERED" ? "mastered" : state === "REVIEW" ? "review" : "";
+          const cls = state === "MASTERED" ? "mastered" : state === "REVIEW" ? "review" : "";
           return `
-            <article class="card ${cardClass}">
+            <article class="card ${cls}">
               <div class="meta">${item.level} • ${item.category || "General"} • ${item.source}</div>
               <h3>${item.topic}</h3>
               <p>${item.prompt}</p>
               <div class="actions">
-                <button type="button" onclick="document.getElementById('ans-${idx}').classList.toggle('show')">Show/Hide Answer</button>
-                <button type="button" class="btn-ok ${state === "MASTERED" ? "selected" : ""}" onclick="saveProgress('${escapeAttr(id)}', 'MASTERED', false)">${state === "MASTERED" ? "✓ Mastered" : "Mastered"}</button>
-                <button type="button" class="btn-warn ${state === "REVIEW" ? "selected" : ""}" onclick="saveProgress('${escapeAttr(id)}', 'REVIEW', false)">${state === "REVIEW" ? "⚑ Needs Study" : "Needs Study"}</button>
+                <button type="button" onclick="document.getElementById('a-${i}').classList.toggle('show')">Show/Hide Answer</button>
+                <button type="button" class="btn-ok ${state === "MASTERED" ? "selected" : ""}" onclick="setMark('${esc(id)}', 'MASTERED')">${state === "MASTERED" ? "✓ Mastered" : "Mastered"}</button>
+                <button type="button" class="btn-warn ${state === "REVIEW" ? "selected" : ""}" onclick="setMark('${esc(id)}', 'REVIEW')">${state === "REVIEW" ? "⚑ Needs Study" : "Needs Study"}</button>
               </div>
-              <div id="ans-${idx}" class="answer ${showAllGrid ? "show" : ""}">${item.answer}</div>
+              <div id="a-${i}" class="answer">${item.answer}</div>
             </article>
           `;
         }).join("") + `</div>`;
       }
     }
 
-    focusBtn.addEventListener("click", () => setMode("focus"));
-    gridBtn.addEventListener("click", () => setMode("grid"));
-    autoAdvanceBtn.addEventListener("click", () => {
+    focusBtn.addEventListener("click", () => { mode = "focus"; focusBtn.classList.add("active"); gridBtn.classList.remove("active"); showAnswer = false; render(); });
+    gridBtn.addEventListener("click", () => { mode = "grid"; gridBtn.classList.add("active"); focusBtn.classList.remove("active"); render(); });
+    autoBtn.addEventListener("click", () => {
       autoAdvance = !autoAdvance;
-      autoAdvanceBtn.classList.toggle("active", autoAdvance);
-      autoAdvanceBtn.textContent = `Auto-advance: ${autoAdvance ? "On" : "Off"}`;
+      autoBtn.classList.toggle("active", autoAdvance);
+      autoBtn.textContent = `Auto-advance: ${autoAdvance ? "On" : "Off"}`;
     });
 
     document.getElementById("shuffleBtn").addEventListener("click", () => {
@@ -239,49 +214,21 @@
         const j = Math.floor(Math.random() * (i + 1));
         [items[i], items[j]] = [items[j], items[i]];
       }
-      currentIndex = 0;
-      focusAnswerShown = false;
-      render();
-    });
-
-    revealAllBtn.addEventListener("click", () => {
-      showAllGrid = !showAllGrid;
+      index = 0;
+      showAnswer = false;
       render();
     });
 
     [levelEl, catEl, statusEl, searchEl].forEach(el => el.addEventListener("input", () => {
-      currentIndex = 0;
-      focusAnswerShown = false;
+      index = 0;
+      showAnswer = false;
       render();
     }));
 
-    document.addEventListener("keydown", (e) => {
-      if (viewMode !== "focus" || ["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
-      if (e.code === "Space") { e.preventDefault(); focusAnswerShown = !focusAnswerShown; render(); }
-      else if (e.key === "ArrowRight") stepCard(1);
-      else if (e.key === "ArrowLeft") stepCard(-1);
-      else if (e.key.toLowerCase() === "g") {
-        const filtered = getFiltered();
-        if (filtered[currentIndex]) saveProgress(itemId(filtered[currentIndex]), "MASTERED", autoAdvance);
-      } else if (e.key.toLowerCase() === "r") {
-        const filtered = getFiltered();
-        if (filtered[currentIndex]) saveProgress(itemId(filtered[currentIndex]), "REVIEW", autoAdvance);
-      }
-    });
-
     fetch("./data/study-items.json")
-      .then(res => {
-        if (!res.ok) throw new Error("Could not load data/study-items.json");
-        return res.json();
-      })
-      .then(data => {
-        items = data;
-        populateCategories();
-        render();
-      })
-      .catch(err => {
-        statsEl.textContent = err.message + " (make sure data/study-items.json is committed in your repo).";
-      });
+      .then(r => { if (!r.ok) throw new Error("Failed to load data/study-items.json"); return r.json(); })
+      .then(data => { items = data; populateCategories(); render(); })
+      .catch(err => { statsEl.textContent = err.message; });
   </script>
 </body>
 </html>
