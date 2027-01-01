@@ -86,6 +86,1008 @@
   </main>
 
   <script>
+    const STUDY_ITEMS = [
+  {
+    "level": "PPL",
+    "category": "Aerodynamics",
+    "source": "PHAK Ch. 4–5",
+    "topic": "Four Forces & Unaccelerated Flight",
+    "prompt": "In straight-and-level, unaccelerated flight, how do the four forces relate?",
+    "answer": "Lift equals weight and thrust equals drag (net force is zero, so velocity and heading remain constant)."
+  },
+  {
+    "level": "PPL",
+    "category": "Aerodynamics",
+    "source": "PHAK Ch. 5",
+    "topic": "Left-Turning Tendencies",
+    "prompt": "Name the four left-turning tendencies in a clockwise-rotating (from the cockpit) prop airplane and when each is strongest.",
+    "answer": "1) Torque (high power, low airspeed), 2) P-factor (high angle of attack, descending blade produces more thrust), 3) Spiraling slipstream (high power, low airspeed hitting the left side of the vertical stabilizer), 4) Gyroscopic precession (rapid pitch/yaw changes)."
+  },
+  {
+    "level": "PPL",
+    "category": "Aerodynamics",
+    "source": "PHAK Ch. 5",
+    "topic": "Load Factor & Stall Speed",
+    "prompt": "How does bank angle affect stall speed in level, coordinated flight?",
+    "answer": "Stall speed increases with the square root of load factor (Vs_banked = Vs × √n). At 60° bank (2G), stall speed increases by ~41%."
+  },
+  {
+    "level": "PPL",
+    "category": "Aerodynamics",
+    "source": "PHAK Ch. 5",
+    "topic": "Weight & CG Effects on Stability",
+    "prompt": "Compare a forward CG versus an aft CG in terms of stall speed, cruise speed, and stability.",
+    "answer": "Forward CG: more stable, higher stall speed, lower cruise speed, more elevator back pressure needed to flare. Aft CG: less stable, lower stall speed, higher cruise speed, harder to recover from a stall/spin."
+  },
+  {
+    "level": "PPL",
+    "category": "Regulations",
+    "source": "14 CFR § 61.113",
+    "topic": "Private Pilot Privileges & Pro-Rata Share",
+    "prompt": "When may a private pilot accept money for a flight?",
+    "answer": "Only when sharing operating expenses (fuel, oil, airport expenditures, rental fees) no less than pro rata with passengers when the pilot has a common purpose. Exceptions include incidental to business (no passengers/property for hire), charitable events (§ 91.146), aircraft sales demos (>200 hrs), and glider towing."
+  },
+  {
+    "level": "PPL",
+    "category": "Airspace & Weather",
+    "source": "PHAK Ch. 15 / § 91.155",
+    "topic": "Basic VFR Weather Minimums (Class E)",
+    "prompt": "What are the VFR visibility and cloud-clearance minimums in Class E airspace below 10,000 ft MSL vs. at or above 10,000 ft MSL?",
+    "answer": "Below 10,000 ft MSL: 3 SM visibility, 500 ft below, 1,000 ft above, 2,000 ft horizontal. At/above 10,000 ft MSL: 5 SM visibility, 1,000 ft below, 1,000 ft above, 1 SM horizontal."
+  },
+  {
+    "level": "PPL",
+    "category": "Weather",
+    "source": "PHAK Ch. 12",
+    "topic": "Stages of a Thunderstorm",
+    "prompt": "What are the three stages of a thunderstorm lifecycle and the defining characteristic of each?",
+    "answer": "1) Cumulus (continuous updrafts), 2) Mature (updrafts and downdrafts simultaneously; precipitation begins—most hazardous stage), 3) Dissipating (predominantly downdrafts as the storm decays)."
+  },
+  {
+    "level": "PPL",
+    "category": "Aeromedical",
+    "source": "PHAK Ch. 17",
+    "topic": "I'M SAFE Checklist",
+    "prompt": "What does the I'M SAFE personal readiness checklist stand for?",
+    "answer": "Illness, Medication, Stress, Alcohol, Fatigue, Emotion (or Eating)."
+  },
+  {
+    "level": "IR",
+    "category": "Instrument Flying",
+    "source": "IFH Ch. 6",
+    "topic": "Primary & Supporting Method",
+    "prompt": "In straight-and-level constant-airspeed instrument flight, which instruments are primary for pitch, bank, and power?",
+    "answer": "Pitch: Altimeter. Bank: Heading Indicator (or turn coordinator if HI fails). Power: Airspeed Indicator."
+  },
+  {
+    "level": "IR",
+    "category": "Regulations",
+    "source": "14 CFR § 61.57(c)",
+    "topic": "IFR Currency (6-HITS)",
+    "prompt": "What must you log within the preceding 6 calendar months to act as PIC under IFR?",
+    "answer": "At least 6 instrument approaches, holding procedures and tasks, and intercepting and tracking courses through the use of navigational electronic systems."
+  },
+  {
+    "level": "IR",
+    "category": "Regulations",
+    "source": "14 CFR § 91.169",
+    "topic": "Alternate Airport Requirements (1-2-3 Rule)",
+    "prompt": "When is an alternate airport required on an IFR flight plan?",
+    "answer": "If, from 1 hour before to 1 hour after ETA, the weather reports/forecasts indicate ceilings less than 2,000 ft OR visibility less than 3 SM."
+  },
+  {
+    "level": "IR",
+    "category": "Regulations",
+    "source": "14 CFR § 91.169",
+    "topic": "Standard Alternate Weather Minimums",
+    "prompt": "Assuming no non-standard 'NA' or alternate minimums symbol on the chart, what are standard alternate weather minimums for precision and non-precision approaches?",
+    "answer": "Precision approach: 600 ft ceiling and 2 SM visibility. Non-precision approach: 800 ft ceiling and 2 SM visibility."
+  },
+  {
+    "level": "IR",
+    "category": "Regulations",
+    "source": "14 CFR § 91.185",
+    "topic": "Lost Communications (AVE-F & MEA)",
+    "prompt": "If two-way radio comms fail in IMC, what route and altitude do you fly?",
+    "answer": "Route (AVE-F): Assigned, Vectored, Expected, Filed. Altitude (highest of): Minimum en route altitude (MEA), Expected altitude, or Assigned altitude."
+  },
+  {
+    "level": "IR",
+    "category": "Approaches",
+    "source": "IFH / IPH",
+    "topic": "LPV vs. ILS Guidance",
+    "prompt": "What is the key guidance difference between an LPV approach and an ILS approach?",
+    "answer": "LPV uses SBAS/WAAS satellite-based angular vertical guidance (flown to a DA), while ILS uses ground-based VHF localizer and UHF glideslope transmitters."
+  },
+  {
+    "level": "IR",
+    "category": "Holds",
+    "source": "IFH Ch. 10 / AIM",
+    "topic": "Holding Entry Procedures & Leg Timing",
+    "prompt": "Name the three standard holding entries and the standard inbound leg time below and above 14,000 ft MSL.",
+    "answer": "Entries: Direct, Teardrop, Parallel. Inbound leg time (no wind): 1 minute at/below 14,000 ft MSL; 1.5 minutes above 14,000 ft MSL."
+  },
+  {
+    "level": "IR",
+    "category": "Spatial Disorientation",
+    "source": "IFH Ch. 3",
+    "topic": "Vestibular Illusions",
+    "prompt": "Explain 'The Leans' and the 'Graveyard Spiral' illusions.",
+    "answer": "The Leans: entering a bank slowly below the sensory threshold, then rolling level quickly makes the pilot feel banked the opposite way. Graveyard Spiral: prolonged coordinated turn feels like level flight; rolling level feels like turning the opposite direction, tempting the pilot back into the turn."
+  },
+  {
+    "level": "CPL",
+    "category": "Regulations",
+    "source": "14 CFR § 61.133 / Part 119",
+    "topic": "Holding Out & Common vs. Private Carriage",
+    "prompt": "What are the four elements that define common carriage?",
+    "answer": "1) A holding out of a willingness to, 2) transport persons or property, 3) from place to place, 4) for compensation or hire."
+  },
+  {
+    "level": "CPL",
+    "category": "Aerodynamics",
+    "source": "PHAK Ch. 5",
+    "topic": "Accelerated Stalls & Maneuvering Speed (Va)",
+    "prompt": "Why does maneuvering speed (Va) decrease as aircraft weight decreases?",
+    "answer": "A lighter aircraft requires less angle of attack to maintain level flight and accelerates more rapidly to its limit load factor; to stall before exceeding limit load factor, the airspeed must be lower."
+  },
+  {
+    "level": "CPL",
+    "category": "Maneuvers",
+    "source": "AFH Ch. 9",
+    "topic": "Chandelles vs. Lazy Eights",
+    "prompt": "What is the primary goal of a Chandelle compared to a Lazy Eight?",
+    "answer": "Chandelle: maximum-performance 180° climbing turn ending just above stall speed at the highest possible altitude. Lazy Eight: coordinated, symmetrical energy-management maneuver combining constantly changing pitch, bank, and airspeed across two 180° turns."
+  },
+  {
+    "level": "CPL",
+    "category": "Maneuvers",
+    "source": "AFH Ch. 9",
+    "topic": "Pivotal Altitude Formula",
+    "prompt": "How do you estimate pivotal altitude for eights-on-pylons?",
+    "answer": "Pivotal Altitude (AGL) ≈ Groundspeed (knots)² ÷ 11.3 (or Groundspeed (mph)² ÷ 15)."
+  },
+  {
+    "level": "CPL",
+    "category": "Systems",
+    "source": "PHAK Ch. 7",
+    "topic": "Constant-Speed Propeller Control",
+    "prompt": "When changing power on a constant-speed propeller, why do you increase RPM before manifold pressure and reduce manifold pressure before RPM?",
+    "answer": "To avoid over-stressing the engine with high manifold pressure at low RPM (detonation/excessive internal cylinder pressure)."
+  },
+  {
+    "level": "CPL",
+    "category": "Operations",
+    "source": "14 CFR § 91.211",
+    "topic": "Supplemental Oxygen Requirements",
+    "prompt": "What are the supplemental oxygen rules for unpressurized aircraft at 12,500 ft, 14,000 ft, and 15,000 ft MSL?",
+    "answer": "At cabin pressure altitudes above 12,500 ft through 14,000 ft MSL, required flight crew must use supplemental oxygen after 30 minutes. Above 14,000 ft, required flight crew must use it continuously. Above 15,000 ft, each occupant must be provided supplemental oxygen. Apply § 91.211 and any aircraft-specific limitations."
+  },
+  {
+    "level": "CFI",
+    "category": "FOI",
+    "source": "AIH Ch. 3",
+    "topic": "Laws of Learning (REEPIR)",
+    "prompt": "Name Thorndike's six Laws of Learning.",
+    "answer": "Readiness, Exercise, Effect, Primacy, Intensity, and Recency."
+  },
+  {
+    "level": "CFI",
+    "category": "FOI",
+    "source": "AIH Ch. 3",
+    "topic": "Domains of Learning & Levels (RUAC)",
+    "prompt": "What are the four levels of learning in the cognitive domain (RUAC)?",
+    "answer": "Rote, Understanding, Application, and Correlation."
+  },
+  {
+    "level": "CFI",
+    "category": "FOI",
+    "source": "AIH Ch. 1",
+    "topic": "Defense Mechanisms (DR FDR CPR)",
+    "prompt": "List the eight common defense mechanisms students use to protect their ego.",
+    "answer": "Denial, Repression, Fantasy, Displacement, Rationalization, Compensation, Projection, and Reaction Formation."
+  },
+  {
+    "level": "CFI",
+    "category": "FOI",
+    "source": "AIH Ch. 1",
+    "topic": "Maslow's Hierarchy of Needs",
+    "prompt": "List Maslow's Hierarchy of Needs from bottom (most basic) to top.",
+    "answer": "Physiological, Safety & Security, Love & Belonging, Self-Esteem, Cognitive/Aesthetic (in extended models), and Self-Actualization."
+  },
+  {
+    "level": "CFI",
+    "category": "Regulations",
+    "source": "14 CFR § 61.195",
+    "topic": "CFI Flight Time & Student Limitations",
+    "prompt": "How many hours of flight training may a CFI give in any 24-consecutive-hour period?",
+    "answer": "No more than 8 hours of flight training."
+  },
+  {
+    "level": "CFI",
+    "category": "Endorsements",
+    "source": "14 CFR § 61.87 / AC 61-65",
+    "topic": "Pre-Solo Requirements",
+    "prompt": "What three things must a student pilot complete before initial solo flight?",
+    "answer": "1) Pass a pre-solo aeronautical knowledge test reviewed by the CFI, 2) receive and log flight training in required § 61.87 maneuvers/procedures, and 3) receive a solo endorsement (valid for 90 days) in their logbook."
+  },
+  {
+    "level": "CFII",
+    "category": "Teaching IFR",
+    "source": "IFH Ch. 6",
+    "topic": "Partial Panel Teaching Strategy",
+    "prompt": "When teaching partial panel after an attitude indicator failure, what scan adjustment should you emphasize?",
+    "answer": "Anchor pitch to altimeter/VSI/ASI trends and bank to the turn coordinator (or slip/skid + compass/HI trends) using smaller control inputs and a faster, disciplined crosscheck."
+  },
+  {
+    "level": "CFII",
+    "category": "Teaching IFR",
+    "source": "IFH / AIH",
+    "topic": "Common Student Errors on Approaches",
+    "prompt": "What causes students to chase the localizer or glideslope near the missed approach point?",
+    "answer": "Teach the learner to recognize trend, displacement, and changing sensitivity; correct promptly with small, aircraft-appropriate inputs and verify the result on the full instrument cross-check. Avoid chasing needles or prescribing fixed correction sizes independent of the aircraft, approach, and conditions."
+  },
+  {
+    "level": "CFII",
+    "category": "Regulations",
+    "source": "14 CFR § 61.51(h) / § 61.65",
+    "topic": "Logging Instrument Training Time",
+    "prompt": "What must a CFII include in a student's logbook endorsement/entry when giving instrument training?",
+    "answer": "Make the training entry required by § 61.51, including the applicable date, lesson/flight details, and instructor signature and certificate information. Make any separate endorsement required by § 61.65 or AC 61-65 using current wording. There is no universal requirement to put an instructor recency/expiration date in every instrument-training entry."
+  },
+  {
+    "level": "MEI",
+    "category": "Multi-Engine Aero",
+    "source": "AFH Ch. 13",
+    "topic": "Critical Engine Factors (PAST)",
+    "prompt": "On a conventional twin (both props turning clockwise from the cockpit), which engine is critical and why (PAST)?",
+    "answer": "On many conventional twins with clockwise-rotating propellers (viewed from the cockpit), the left engine is critical. The four commonly discussed contributors are P-factor, accelerated slipstream, spiraling slipstream, and torque; their combined asymmetric thrust/rolling effects make loss of the left engine more adverse. The actual effects depend on propeller rotation, geometry, and the aircraft. Use the AFM/POH and the FAA Airplane Flying Handbook rather than treating a mnemonic as a substitute for the airplane-specific explanation."
+  },
+  {
+    "level": "MEI",
+    "category": "Multi-Engine Aero",
+    "source": "AFH Ch. 13",
+    "topic": "Vmc Definition & Key Factors (SMACFUM)",
+    "prompt": "What is Vmc and how does each factor in SMACFUM affect it?",
+    "answer": "Vmc is the calibrated airspeed at which, after failure of the critical engine and with the other engine at takeoff power, directional control can just be maintained under the applicable certification test conditions. Its value and the effects of weight, CG, configuration, bank, power, and propeller condition are airplane-specific; use the AFM/POH. Vmc is not a guaranteed safe operating speed, and loss of control can occur at or above the published value in other conditions."
+  },
+  {
+    "level": "MEI",
+    "category": "Multi-Engine Aero",
+    "source": "AFH Ch. 13",
+    "topic": "Zero Sideslip vs. Wings Level",
+    "prompt": "Why is a ~2°–5° bank into the operative engine (zero sideslip) more efficient than wings level after an engine failure?",
+    "answer": "Wings-level requires more rudder and creates sideslip drag against the fuselage. Banking ~2°–5° into the good engine uses a horizontal component of lift to offset asymmetric thrust, reducing rudder deflection and parasite drag to maximize climb performance (Vyse)."
+  },
+  {
+    "level": "MEI",
+    "category": "Multi-Engine Perf",
+    "source": "AFH Ch. 13",
+    "topic": "Vxse, Vyse, and Vmc Stall Interaction",
+    "prompt": "Why is it dangerous to pitch for climb if airspeed decays toward Vmc, and what is the immediate recovery?",
+    "answer": "Approaching Vmc risks loss of directional control (yaw/roll toward the dead engine). Immediately reduce power on the operative engine and pitch down to regain airspeed above Vmc before re-applying power."
+  },
+  {
+    "level": "MEI",
+    "category": "Multi-Engine Ops",
+    "source": "AFH Ch. 13",
+    "topic": "Engine Failure Verification & Drill",
+    "prompt": "Explain the standard 'Identify, Verify, Feather' sequence after an engine failure in flight.",
+    "answer": "Maintain control, set the aircraft-specific recommended speed and configuration, identify the suspected inoperative engine, verify using the approved method, then feather/secure it as directed by the AFM/POH checklist. Do not retard a throttle or feather a propeller solely from a mnemonic; the precise verification and memory items vary by aircraft and phase of flight."
+  },
+  {
+    "level": "PPL",
+    "category": "Preflight & Airworthiness",
+    "source": "14 CFR §§ 91.7, 91.103, 91.203",
+    "topic": "Preflight Action & Required Documents",
+    "prompt": "What preflight action is required, and which aircraft documents must generally be aboard?",
+    "answer": "Become familiar with all available information concerning the flight, including weather, fuel, alternatives, and known delays. The aircraft generally must have its airworthiness certificate and registration aboard and displayed as required. Check the current regulations for exceptions and additional aircraft/operation requirements."
+  },
+  {
+    "level": "PPL",
+    "category": "Preflight & Airworthiness",
+    "source": "14 CFR §§ 91.205, 91.213",
+    "topic": "Inoperative Equipment",
+    "prompt": "What should you do when required or installed equipment is inoperative before a flight?",
+    "answer": "Do not assume the item is deferrable. Determine whether it is required by the aircraft's type design/equipment list, KOEL, an AD, § 91.205, or the operation; then follow the applicable maintenance and placarding procedures under § 91.213 or an approved MEL. When in doubt, consult an appropriately certificated mechanic or operator."
+  },
+  {
+    "level": "PPL",
+    "category": "Preflight & Airworthiness",
+    "source": "14 CFR §§ 91.409, 91.207; 14 CFR Part 43",
+    "topic": "Required Inspections",
+    "prompt": "Which recurring inspections commonly apply to a typical privately operated airplane?",
+    "answer": "Common requirements include an annual inspection, a 100-hour inspection when applicable, transponder inspection every 24 calendar months when used under the applicable rules, and ELT inspection every 12 calendar months. Applicability, exceptions, and the aircraft's records matter; verify all required inspections and AD compliance before flight."
+  },
+  {
+    "level": "PPL",
+    "category": "Aircraft Systems",
+    "source": "PHAK; aircraft POH/AFM",
+    "topic": "Engine Induction Icing",
+    "prompt": "How do carburetor ice and induction-filter blockage differ, and what is the general response?",
+    "answer": "Carburetor ice can form in the venturi/throttle area even in warm, humid conditions and may cause roughness or power loss. Filter blockage can restrict alternate induction airflow. Recognize indications and use the exact POH procedure; carburetor heat or alternate air may reduce power initially and should not be applied or configured by generic rules alone."
+  },
+  {
+    "level": "PPL",
+    "category": "Aircraft Systems",
+    "source": "PHAK; aircraft POH/AFM",
+    "topic": "Pitot-Static Instrument Failures",
+    "prompt": "What indications can result from blocked pitot or static sources?",
+    "answer": "A blocked pitot opening with the drain open can make the airspeed indicator read zero; with the drain also blocked, it can act like an altimeter and respond to altitude changes. A blocked static source can freeze or misread the altimeter and VSI and make airspeed inaccurate. Use the POH alternate-static procedure and cross-check instruments."
+  },
+  {
+    "level": "PPL",
+    "category": "Performance & Limitations",
+    "source": "PHAK; aircraft POH/AFM",
+    "topic": "Density Altitude",
+    "prompt": "What is density altitude, and what conditions increase it?",
+    "answer": "Density altitude is pressure altitude corrected for nonstandard temperature; it describes air density in terms of an equivalent altitude in the standard atmosphere. High elevation, high temperature, and low pressure increase it, generally degrading engine, propeller, and wing performance. Use POH performance data and account for runway, obstacles, wind, and weight."
+  },
+  {
+    "level": "PPL",
+    "category": "Performance & Limitations",
+    "source": "PHAK; aircraft POH/AFM",
+    "topic": "Weight-and-Balance Decision",
+    "prompt": "What must be checked before determining that an airplane is within weight-and-balance limits?",
+    "answer": "Use the current empty weight and moment data, actual occupant/baggage/fuel loading, and the correct approved loading method. Check both weight limits and CG envelope for takeoff and expected landing conditions; being under maximum gross weight does not ensure the CG is acceptable."
+  },
+  {
+    "level": "PPL",
+    "category": "Performance & Limitations",
+    "source": "PHAK; aircraft POH/AFM",
+    "topic": "Takeoff and Landing Performance",
+    "prompt": "Which factors can make actual takeoff or landing distance longer than a book value?",
+    "answer": "Runway slope/surface/contamination, wind, density altitude, weight, configuration, technique, and obstacle or braking conditions can change performance. Apply the POH's stated assumptions and corrections; do not extrapolate beyond approved data or treat a computed distance as a guarantee."
+  },
+  {
+    "level": "PPL",
+    "category": "Navigation",
+    "source": "PHAK; AIM",
+    "topic": "Pilotage, Dead Reckoning & Diversion",
+    "prompt": "How do pilotage and dead reckoning support VFR navigation, and what should trigger a diversion?",
+    "answer": "Pilotage uses visual references; dead reckoning estimates position from course, speed, time, and wind. Cross-check both with appropriate navigation aids, charts, and position reports. Divert early when weather, fuel, aircraft status, daylight, or uncertainty threatens safe completion; maintain a usable alternate plan."
+  },
+  {
+    "level": "PPL",
+    "category": "Navigation",
+    "source": "PHAK; AIM",
+    "topic": "Lost Procedures",
+    "prompt": "What are sensible priorities if you become uncertain of your position?",
+    "answer": "Maintain aircraft control and terrain/obstacle clearance, communicate as appropriate, use available navigation equipment and charts to determine position, and avoid pressing into worsening conditions. Climb only when safe and legal; request assistance from ATC or use emergency services when needed."
+  },
+  {
+    "level": "PPL",
+    "category": "Regulations",
+    "source": "14 CFR §§ 91.151, 91.155, 91.157",
+    "topic": "VFR Fuel and Special VFR",
+    "prompt": "What are the basic VFR fuel reserves, and what is special VFR?",
+    "answer": "Under § 91.151, plan to reach the first intended landing point with at least 30 minutes' fuel by day or 45 minutes' fuel at night at normal cruising speed. Special VFR is an ATC clearance in controlled surface-area airspace under § 91.157; specific visibility, cloud-clearance, equipment, and night requirements apply. Check current rules and weather before accepting."
+  },
+  {
+    "level": "PPL",
+    "category": "Regulations",
+    "source": "14 CFR §§ 91.113, 91.119",
+    "topic": "Right-of-Way and Minimum Safe Altitudes",
+    "prompt": "Do right-of-way rules permit a pilot to disregard minimum safe-altitude rules?",
+    "answer": "No. Right-of-way rules determine which aircraft must give way, but do not authorize hazardous operation or violation of minimum safe-altitude requirements. The pilot in command remains responsible for collision avoidance and compliance with § 91.119, subject to its stated exceptions."
+  },
+  {
+    "level": "PPL",
+    "category": "Airspace & Weather",
+    "source": "14 CFR §§ 91.126–91.131, 91.155",
+    "topic": "Class B, C, and D Entry",
+    "prompt": "What is the general entry-clearance rule for Class B, C, and D airspace?",
+    "answer": "Class B requires an explicit ATC clearance before entry. Class C and D generally require two-way radio communication established with the controlling facility before entry; a specific response acknowledging the aircraft call sign is required for the applicable acknowledgment. Review the current chart, local procedures, equipment, and exceptions."
+  },
+  {
+    "level": "PPL",
+    "category": "Airspace & Weather",
+    "source": "14 CFR §§ 91.155, 91.159; AIM",
+    "topic": "VFR Cruising Altitudes",
+    "prompt": "When do VFR cruising-altitude rules apply, and what determines the altitude selection?",
+    "answer": "Above 3,000 ft AGL, § 91.159 generally requires the appropriate magnetic-course-based altitude plus 500 ft for VFR flight, with stated exceptions. Apply the regulation's course ranges, airspace restrictions, terrain/obstacle clearance, and ATC instructions; confirm the current rule."
+  },
+  {
+    "level": "PPL",
+    "category": "Weather",
+    "source": "PHAK; Aviation Weather Handbook",
+    "topic": "Stable and Unstable Air",
+    "prompt": "What weather clues are commonly associated with stable versus unstable air?",
+    "answer": "Stable air tends to resist vertical motion and is associated with smoother air, layered clouds, and widespread steady precipitation. Unstable air favors vertical development, turbulence, and showery precipitation. These are tendencies, not forecasts; use current observations, forecasts, and pilot reports."
+  },
+  {
+    "level": "PPL",
+    "category": "Weather",
+    "source": "PHAK; Aviation Weather Handbook",
+    "topic": "Temperature-Dew-Point Spread",
+    "prompt": "What does a small temperature-dew-point spread suggest, and what does it not tell you?",
+    "answer": "A small spread can indicate air near saturation and increased potential for cloud, fog, or precipitation if conditions support it. It does not by itself predict the location, timing, or ceiling/visibility; assess trends, wind, terrain, and official forecast products."
+  },
+  {
+    "level": "PPL",
+    "category": "Weather",
+    "source": "PHAK; AIM",
+    "topic": "Convective Weather Avoidance",
+    "prompt": "Why should a pilot avoid attempting to penetrate a thunderstorm or rely on visual appearance alone?",
+    "answer": "Thunderstorms can produce severe turbulence, hail, lightning, icing, and extreme windshear well beyond visible precipitation. Use official weather information and ATC assistance, maintain generous avoidance, and divert or delay. Onboard weather displays may have latency and are not a penetration tool."
+  },
+  {
+    "level": "PPL",
+    "category": "Weather",
+    "source": "PHAK; Aviation Weather Handbook",
+    "topic": "Airframe Icing",
+    "prompt": "What is the safe response when encountering unforecast airframe icing in an aircraft not approved for known icing?",
+    "answer": "Treat it as an immediate threat: use the POH/AFM procedures, exit the icing conditions by a safe route, advise ATC as appropriate, and divert or land as needed. Do not assume equipment or procedures make an unapproved aircraft capable of safe flight in icing."
+  },
+  {
+    "level": "PPL",
+    "category": "Aeromedical",
+    "source": "PHAK; AIM",
+    "topic": "Hypoxia and Hyperventilation",
+    "prompt": "How can a pilot distinguish and respond to possible hypoxia or hyperventilation?",
+    "answer": "Both can impair judgment and produce overlapping symptoms. Suspect hypoxia with altitude exposure or unexplained impairment; descend when safe and use oxygen if available. For suspected hyperventilation, control breathing while maintaining aircraft control. Do not rely on self-diagnosis—follow training, aircraft procedures, and seek medical care."
+  },
+  {
+    "level": "IR",
+    "category": "Instrument Flying",
+    "source": "IFH; aircraft POH/AFM",
+    "topic": "Instrument Scan and Control",
+    "prompt": "What is the purpose of the instrument cross-check, interpretation, and control cycle?",
+    "answer": "Continuously cross-check relevant instruments, interpret the aircraft's attitude and trend, then make small appropriate control corrections and verify the result. Avoid fixation and chasing indications; instrument priority and scan vary with aircraft systems and maneuver."
+  },
+  {
+    "level": "IR",
+    "category": "Instrument Flying",
+    "source": "IFH; aircraft POH/AFM",
+    "topic": "Pitot-Static Blockage in IMC",
+    "prompt": "What should an instrument pilot do when pitot-static indications become unreliable in IMC?",
+    "answer": "Recognize the failure from cross-checks, maintain aircraft control using reliable instruments, use an approved alternate source if available, and follow the aircraft checklist. Advise ATC and request assistance, routing, or a priority landing as appropriate."
+  },
+  {
+    "level": "IR",
+    "category": "Regulations",
+    "source": "14 CFR §§ 91.167, 91.169",
+    "topic": "IFR Fuel Planning",
+    "prompt": "What fuel must an airplane carry for an IFR flight under § 91.167?",
+    "answer": "Fuel to fly to the first intended landing airport, then to the alternate airport if one is required, and thereafter for 45 minutes at normal cruising speed. Consider reserves, forecast uncertainty, holding, and aircraft-specific consumption; the regulatory minimum is not necessarily a prudent reserve."
+  },
+  {
+    "level": "IR",
+    "category": "Regulations",
+    "source": "14 CFR § 91.175",
+    "topic": "Approach Continuation and Landing",
+    "prompt": "When may an instrument approach continue below DA/DH or MDA, and when may you land?",
+    "answer": "The aircraft must meet the applicable § 91.175 requirements, including required flight visibility and the ability to descend using normal maneuvers to a position for landing with the required visual references distinctly visible. If conditions or references are not met, execute the missed approach. Apply the exact rule and procedure."
+  },
+  {
+    "level": "IR",
+    "category": "Regulations",
+    "source": "14 CFR § 91.175; AIM",
+    "topic": "DA, DH, and MDA",
+    "prompt": "What is the operational difference between DA/DH and MDA?",
+    "answer": "A decision altitude/height is a point on a precision or APV approach where the pilot must initiate a missed approach if required visual references are absent. A minimum descent altitude is a floor for descent on an approach without a DA; absent the required references and landing conditions, do not descend below it. Follow the charted procedure."
+  },
+  {
+    "level": "IR",
+    "category": "Approaches",
+    "source": "Instrument Procedures Handbook; current chart",
+    "topic": "Approach Plate Briefing",
+    "prompt": "What items should an instrument pilot brief before an approach?",
+    "answer": "Brief the procedure and runway, frequencies and navigation setup, courses, fixes and altitudes, minimums, visibility requirements, missed-approach point and instructions, lighting, NOTAMs, and aircraft configuration/checklist items. Use current chart data and tailor the briefing to the procedure and aircraft."
+  },
+  {
+    "level": "IR",
+    "category": "Approaches",
+    "source": "Instrument Procedures Handbook; AIM",
+    "topic": "Circling Approach Risk",
+    "prompt": "What are key risks and go-around considerations during a circling approach?",
+    "answer": "Circling involves maneuvering visually near terrain/obstacles, often with limited visibility and changing wind. Maintain the published circling area/altitude and required visual references; if they are lost or a safe landing is doubtful, execute the published missed approach as trained. The missed path may initially be designed for the instrument runway, so follow charted guidance and aircraft procedures."
+  },
+  {
+    "level": "IR",
+    "category": "Holds",
+    "source": "AIM; Instrument Procedures Handbook",
+    "topic": "Wind Correction in a Hold",
+    "prompt": "How should wind correction be applied when flying a published or assigned hold?",
+    "answer": "Correct for wind to maintain the inbound course and manage outbound timing to achieve the desired inbound leg. Reassess after each circuit; published holding patterns, ATC instructions, altitude, and speed limits take precedence over a memorized timing rule."
+  },
+  {
+    "level": "IR",
+    "category": "IFR Planning",
+    "source": "14 CFR §§ 91.103, 91.169; AIM",
+    "topic": "IFR Alternate Selection",
+    "prompt": "What should you verify when selecting an IFR alternate beyond the 1-2-3 trigger?",
+    "answer": "Check whether an alternate is required, whether the airport and approach are usable and authorized at the ETA, forecast weather against published alternate minimums, NOTAMs, approach availability, runway and lighting, fuel, terrain, and operational suitability. The 1-2-3 rule only determines whether a filed alternate is required; it does not establish suitability."
+  },
+  {
+    "level": "IR",
+    "category": "IFR Planning",
+    "source": "AIM; Instrument Procedures Handbook",
+    "topic": "RAIM, WAAS, and GPS Integrity",
+    "prompt": "Why must an IFR GPS pilot verify integrity/availability and database status?",
+    "answer": "The navigator must provide the required integrity and guidance for the intended operation. Check receiver status, database currency per applicable rules and procedure, NOTAMs, and any required RAIM prediction or WAAS availability using approved sources and the AFM/POH supplement. Do not continue an approach if required capability is lost."
+  },
+  {
+    "level": "IR",
+    "category": "IFR Operations",
+    "source": "14 CFR §§ 91.185, 91.187; AIM",
+    "topic": "ATC Communications Failure",
+    "prompt": "What should you consider first after an IFR communications failure?",
+    "answer": "Maintain control, troubleshoot and use available communications, select the appropriate transponder code, and follow § 91.185 and AIM procedures for the actual VMC/IMC conditions, route, and altitude. Attempt to restore communications and land as soon as practicable/safely appropriate. The mnemonic AVEF/MEA is not a replacement for applying the full rule."
+  },
+  {
+    "level": "IR",
+    "category": "IFR Operations",
+    "source": "14 CFR § 91.173; AIM",
+    "topic": "IFR Clearance and Flight Plan",
+    "prompt": "What is the difference between filing an IFR flight plan and receiving an IFR clearance?",
+    "answer": "Filing communicates a proposed route and other information; it does not authorize operation in controlled airspace under IFR. Obtain and understand the required ATC clearance before operating under IFR where a clearance is required, and comply with its limits and amendments."
+  },
+  {
+    "level": "IR",
+    "category": "IFR Decision-Making",
+    "source": "IFH; AIM",
+    "topic": "Missed Approach Decision",
+    "prompt": "What conditions should prompt an instrument pilot to initiate a missed approach?",
+    "answer": "Initiate the missed approach when required visual references or flight visibility are inadequate at the applicable point, the aircraft cannot meet approach-stabilization criteria, a required system fails, or a safe landing is otherwise doubtful. Follow the published procedure, ATC instructions, and aircraft checklist."
+  },
+  {
+    "level": "CPL",
+    "category": "Commercial Regulations",
+    "source": "14 CFR §§ 61.133, 61.113; FAA AC 120-12",
+    "topic": "Commercial Pilot Privileges",
+    "prompt": "Does holding a commercial pilot certificate automatically authorize carrying passengers for hire?",
+    "answer": "No. The certificate permits specified commercial pilot privileges, but the operation may also require an appropriate operating certificate, compliance with Parts 119/135 or other rules, aircraft and pilot qualifications, and other authorizations. Analyze the entire operation; do not rely on the certificate title alone."
+  },
+  {
+    "level": "CPL",
+    "category": "Commercial Regulations",
+    "source": "14 CFR §§ 119.1, 119.5; FAA AC 120-12",
+    "topic": "Private Carriage vs. Common Carriage",
+    "prompt": "Why is 'holding out' important when analyzing carriage for compensation or hire?",
+    "answer": "Holding out willingness to serve the public or a segment of it is a key element in common-carriage analysis, but the full facts and applicable rules determine whether an operation requires certification. Do not use a four-part mnemonic as legal advice; evaluate compensation, arrangement, control, and operation with current FAA guidance."
+  },
+  {
+    "level": "CPL",
+    "category": "Commercial Regulations",
+    "source": "14 CFR §§ 61.133, 91.7, 91.103",
+    "topic": "Commercial Pilot Responsibility",
+    "prompt": "Does a commercial certificate reduce the pilot in command's responsibility for operational decisions?",
+    "answer": "No. The PIC remains directly responsible for and is the final authority as to aircraft operation under § 91.3. A commercial certificate adds privileges but does not waive airworthiness, preflight, weather, currency, or operating-rule responsibilities."
+  },
+  {
+    "level": "CPL",
+    "category": "Maneuvers",
+    "source": "Airplane Flying Handbook; current Commercial Pilot ACS",
+    "topic": "Commercial Maneuver Standards",
+    "prompt": "How should you prepare to perform a commercial maneuver to ACS standards?",
+    "answer": "Know the applicable ACS task and tolerances, teach-back rationale, entry conditions, clearing procedures, coordination, energy management, and completion criteria. Practice in the specific aircraft using its POH/AFM and instructor guidance; maneuver techniques and tolerances should come from the current ACS, not a generic summary."
+  },
+  {
+    "level": "CPL",
+    "category": "Maneuvers",
+    "source": "Airplane Flying Handbook; aircraft POH/AFM",
+    "topic": "Energy Management in Steep Turns",
+    "prompt": "Why do altitude and airspeed errors commonly occur during steep turns?",
+    "answer": "Increased load factor raises stall speed, while pitch, bank, power, trim, and visual references must be coordinated. Anticipate back pressure and power as appropriate to the aircraft, use an outside reference and instrument cross-check, and avoid abrupt corrections or exceeding limitations."
+  },
+  {
+    "level": "CPL",
+    "category": "Maneuvers",
+    "source": "Airplane Flying Handbook; aircraft POH/AFM",
+    "topic": "Lazy Eight Energy Management",
+    "prompt": "What should the pilot manage continuously during a lazy eight?",
+    "answer": "Coordinate changing pitch and bank so the airplane passes through specified visual checkpoints with appropriate airspeed, altitude, and heading trends. The maneuver is a continuous series of smooth changes, not two separate turns; use the current ACS and aircraft-specific procedure."
+  },
+  {
+    "level": "CPL",
+    "category": "Performance & Limitations",
+    "source": "PHAK; aircraft POH/AFM",
+    "topic": "Maneuvering Speed Limitations",
+    "prompt": "Does flying at or below maneuvering speed make every control input or turbulence encounter safe?",
+    "answer": "No. Va is associated with the possibility of stalling before exceeding structural limit load in a specified single-axis full control input under certification assumptions. It does not protect against multiple-axis inputs, repeated gusts, or all abrupt control applications; the applicable value varies with weight and aircraft."
+  },
+  {
+    "level": "CPL",
+    "category": "Weather",
+    "source": "PHAK; Aviation Weather Handbook",
+    "topic": "Wind Shear and Microbursts",
+    "prompt": "Why are low-altitude wind shear and microbursts especially hazardous?",
+    "answer": "Rapid wind changes can cause major airspeed and performance loss when little altitude is available for recovery. Recognize alerts and visual/forecast cues, avoid hazardous conditions, and use the aircraft's approved escape procedure and training. Do not improvise a maneuver from a generic description."
+  },
+  {
+    "level": "CPL",
+    "category": "Risk Management",
+    "source": "PHAK; current Commercial Pilot ACS",
+    "topic": "Commercial ADM and External Pressure",
+    "prompt": "How should a commercial pilot respond when schedule or customer pressure conflicts with safe/legal operation?",
+    "answer": "The PIC must make the safe and legal decision, communicate it clearly, and delay, divert, or cancel when needed. Apply personal minimums and a structured risk assessment; compensation or customer expectations do not transfer the PIC's authority or responsibility."
+  },
+  {
+    "level": "CFI",
+    "category": "FOI",
+    "source": "Aviation Instructor's Handbook",
+    "topic": "Learning Objective Quality",
+    "prompt": "What makes a useful aviation lesson objective?",
+    "answer": "It states observable learner performance, the conditions under which it is performed, and an acceptable standard. Align the objective, lesson content, practice, and assessment so both instructor and learner can tell whether the outcome was achieved."
+  },
+  {
+    "level": "CFI",
+    "category": "FOI",
+    "source": "Aviation Instructor's Handbook",
+    "topic": "Lesson Plan Structure",
+    "prompt": "What elements should a flight or ground lesson plan connect?",
+    "answer": "Common elements include objectives, prerequisites, equipment/references, motivation, content, instructor/learner actions, risk management, practice, assessment, completion standards, and assignment. Adapt the plan to the learner and actual conditions rather than teaching mechanically from a script."
+  },
+  {
+    "level": "CFI",
+    "category": "FOI",
+    "source": "Aviation Instructor's Handbook",
+    "topic": "Assessment and Evaluation",
+    "prompt": "How should an instructor use assessment during training?",
+    "answer": "Use clear, relevant criteria to identify what the learner can do, explain gaps with specific evidence, and adjust instruction accordingly. Assessment should support learning and safety; distinguish performance from the learner's worth and give actionable feedback."
+  },
+  {
+    "level": "CFI",
+    "category": "FOI",
+    "source": "Aviation Instructor's Handbook",
+    "topic": "Instructor Demonstration",
+    "prompt": "What makes a flight maneuver demonstration effective?",
+    "answer": "Set expectations and safety boundaries, explain the maneuver and cues, demonstrate at a pace the learner can follow, maintain aircraft control and lookout, then transfer practice progressively. Narrate only what helps learning and avoid allowing explanation to distract from safe operation."
+  },
+  {
+    "level": "CFI",
+    "category": "FOI",
+    "source": "Aviation Instructor's Handbook",
+    "topic": "Learner Error Correction",
+    "prompt": "How should an instructor respond to a learner error that is not an immediate safety threat?",
+    "answer": "Allow appropriate self-correction when safe, use questions or cues to develop diagnosis, and give clear corrective instruction when needed. For an imminent hazard, intervene immediately. Discuss the cause and prevention after aircraft control and safety are assured."
+  },
+  {
+    "level": "CFI",
+    "category": "Endorsements",
+    "source": "14 CFR §§ 61.87, 61.93; AC 61-65",
+    "topic": "Student Solo Cross-Country",
+    "prompt": "What must be addressed before authorizing a student pilot's solo cross-country?",
+    "answer": "Verify applicable knowledge and training prerequisites, required endorsements, route and airport suitability, weather, aircraft, and the student's readiness. The required endorsements and limitations differ for initial solo, solo cross-country, and repeated flights; use the current § 61.93 and AC 61-65 language."
+  },
+  {
+    "level": "CFI",
+    "category": "Endorsements",
+    "source": "14 CFR §§ 61.39, 61.63, 61.65; AC 61-65",
+    "topic": "Practical-Test Endorsements",
+    "prompt": "What should a recommending instructor verify before signing a practical-test endorsement?",
+    "answer": "Confirm the applicant meets the applicable aeronautical experience, knowledge-test, training, and proficiency requirements; review deficiencies and required records; and use the current endorsement text for that certificate or rating. An endorsement is a professional attestation, not a scheduling formality."
+  },
+  {
+    "level": "CFI",
+    "category": "Regulations",
+    "source": "14 CFR §§ 61.51, 61.195",
+    "topic": "Instructor Training Records",
+    "prompt": "What should an instructor record after providing training?",
+    "answer": "Make the required logbook entry under § 61.51, including the applicable date, lesson/flight details, training received, and instructor signature and certificate information. Endorsements have additional content requirements; use the current regulation and AC 61-65. Do not confuse these entries with unrelated certification or recency provisions."
+  },
+  {
+    "level": "CFI",
+    "category": "Regulations",
+    "source": "14 CFR §§ 61.195, 61.197",
+    "topic": "Flight-Instructor Privileges and Recent Experience",
+    "prompt": "What determines whether a flight instructor may exercise instructor privileges?",
+    "answer": "The instructor must meet certificate/rating privileges and applicable recent-experience requirements, including § 61.197, and comply with limitations such as § 61.195. Verify current certificate status and rule text; do not put a generic 'expiration date' in a training entry as a substitute for checking eligibility."
+  },
+  {
+    "level": "CFI",
+    "category": "Risk Management",
+    "source": "Aviation Instructor's Handbook; current ACS",
+    "topic": "Learner Readiness and Safety",
+    "prompt": "How should a CFI decide whether to conduct a planned flight lesson?",
+    "answer": "Assess learner readiness, weather, aircraft condition, instructor fitness, route/airspace, and lesson risks. Modify, substitute ground instruction, or discontinue when conditions exceed the learner's or instructor's safe capability. The lesson plan never takes priority over aircraft control and risk management."
+  },
+  {
+    "level": "CFII",
+    "category": "Teaching IFR",
+    "source": "Instrument Flying Handbook; Instrument Procedures Handbook",
+    "topic": "Teaching Instrument Scan",
+    "prompt": "How can a CFII help a learner replace fixation with a disciplined instrument scan?",
+    "answer": "Teach the relationship between aircraft attitude, power, performance, and supporting instruments; demonstrate an effective cross-check; then give progressive practice with specific feedback. Adapt scan priorities to the installed equipment and task, and avoid prescribing one universal scan for every aircraft."
+  },
+  {
+    "level": "CFII",
+    "category": "Teaching IFR",
+    "source": "Instrument Procedures Handbook; current ACS",
+    "topic": "Teaching Approach Stabilization",
+    "prompt": "What should an instrument learner use to decide whether to continue an approach?",
+    "answer": "Establish clear, aircraft-appropriate stabilization gates and criteria during briefing, including configuration, speed, descent path, course tracking, and required equipment. If unstable or unable to meet the criteria, execute the missed approach. Teach the learner to prioritize safety over salvaging an approach."
+  },
+  {
+    "level": "CFII",
+    "category": "Teaching IFR",
+    "source": "Instrument Procedures Handbook; AIM",
+    "topic": "Teaching Missed Approaches",
+    "prompt": "What should a CFII emphasize when teaching a missed approach?",
+    "answer": "Teach when to go missed, the charted routing/altitudes, aircraft-specific power and configuration sequence, navigation source changes, communications, and workload management. Practice briefing and flying the missed approach, including vectors or amended instructions when applicable; use the current chart and POH."
+  },
+  {
+    "level": "CFII",
+    "category": "Teaching IFR",
+    "source": "14 CFR §§ 61.51, 61.65; AC 61-65",
+    "topic": "Instrument Training Records",
+    "prompt": "What should a CFII include when documenting instrument training?",
+    "answer": "Make the training entry required by § 61.51, recording the applicable date, lesson or flight details, and instructor identification/signature. Separately make any endorsement required by § 61.65 or AC 61-65 using current wording. Approach details are recorded when applicable; do not add a nonexistent universal expiration-date field."
+  },
+  {
+    "level": "CFII",
+    "category": "Regulations",
+    "source": "14 CFR § 61.57(c); AIM",
+    "topic": "Instrument Currency vs. Proficiency",
+    "prompt": "Does meeting the instrument experience requirements in § 61.57(c) prove current proficiency?",
+    "answer": "No. Currency is a regulatory minimum for acting as PIC under IFR; it does not guarantee proficiency in current aircraft, avionics, weather, or procedures. Use appropriate training or a proficiency check when skills or conditions warrant, and observe the six-calendar-month grace and IPC provisions in the current rule."
+  },
+  {
+    "level": "CFII",
+    "category": "Teaching IFR",
+    "source": "Instrument Flying Handbook; AIM",
+    "topic": "Teaching Partial-Panel Risk Management",
+    "prompt": "What should be taught alongside partial-panel control skills?",
+    "answer": "Teach system-failure recognition, reliable instrument selection, workload and task prioritization, checklist use, ATC communication, and a conservative plan to exit IMC or land. The failure indications and backup instruments depend on the aircraft's equipment and approved procedures."
+  },
+  {
+    "level": "MEI",
+    "category": "Multi-Engine Ops",
+    "source": "Airplane Flying Handbook; aircraft POH/AFM",
+    "topic": "Single-Engine Performance Reality",
+    "prompt": "Why can a light twin have little or no single-engine climb capability?",
+    "answer": "The failed engine adds drag while the operating engine's thrust is asymmetric; climb performance is not proportional to the number of operating engines. Weight, density altitude, configuration, and aircraft condition can eliminate climb capability. Use actual AFM/POH data and teach timely control and landing decisions."
+  },
+  {
+    "level": "MEI",
+    "category": "Multi-Engine Ops",
+    "source": "Airplane Flying Handbook; aircraft POH/AFM",
+    "topic": "Engine Failure After Takeoff",
+    "prompt": "What should guide the response to an engine failure after takeoff?",
+    "answer": "Aircraft control, the published single-engine speed/configuration, and the AFM/POH emergency procedure are primary. The decision to continue, land ahead, or maneuver depends on altitude, runway/terrain, performance, and aircraft-specific training. Do not teach a universal turn-back or climb guarantee."
+  },
+  {
+    "level": "MEI",
+    "category": "Multi-Engine Ops",
+    "source": "Airplane Flying Handbook; aircraft POH/AFM",
+    "topic": "Identify, Verify, Feather",
+    "prompt": "Why is positive identification and verification essential before feathering?",
+    "answer": "Feathering the operating engine can rapidly remove the remaining thrust and create an unrecoverable emergency. Maintain control, identify the suspected failed engine, verify using the aircraft-approved method, then execute the checklist. Exact callouts and actions vary by aircraft and flight condition."
+  },
+  {
+    "level": "MEI",
+    "category": "Multi-Engine Systems",
+    "source": "PHAK; aircraft POH/AFM",
+    "topic": "Propeller Feathering",
+    "prompt": "What does feathering do, and why is a windmilling propeller hazardous?",
+    "answer": "Feathering aligns the blades to reduce drag after engine shutdown, subject to the propeller system's design and procedure. A windmilling propeller can create substantial drag and degrade performance. Use the aircraft checklist; feathering capability, limitations, and restart procedures differ among airplanes."
+  },
+  {
+    "level": "MEI",
+    "category": "Multi-Engine Systems",
+    "source": "PHAK; aircraft POH/AFM",
+    "topic": "Constant-Speed Propeller Failure",
+    "prompt": "Why should a multi-engine instructor teach propeller and governor failures as well as engine failures?",
+    "answer": "A propeller/governor malfunction can change RPM, thrust, drag, and controllability without a simple engine shutdown. Symptoms and actions depend on the specific system. Teach recognition and checklist use from the AFM/POH, including the distinction between engine, propeller, and control-system problems."
+  },
+  {
+    "level": "MEI",
+    "category": "Multi-Engine Aero",
+    "source": "Airplane Flying Handbook; current Multi-Engine ACS",
+    "topic": "Vmc Demonstration Risk Controls",
+    "prompt": "What safety controls are essential when conducting a Vmc demonstration?",
+    "answer": "Use the current ACS and aircraft-specific procedure, appropriate altitude and clearing, proper configuration, a coordinated safety briefing, and positive recovery criteria. Stop at the first indication of loss of directional control or stall warning per procedure; never sacrifice control to reach a published number. The demonstration is not a test of how far control can be lost."
+  },
+  {
+    "level": "MEI",
+    "category": "Multi-Engine Aero",
+    "source": "Airplane Flying Handbook; aircraft POH/AFM",
+    "topic": "Vmc and Stall Relationship",
+    "prompt": "Why can an engine-out airplane stall before reaching published Vmc?",
+    "answer": "Published Vmc is established under defined certification conditions and is not necessarily a stall boundary. In a real configuration, increasing angle of attack or load factor can cause a stall before directional-control speed is reached. Avoid excessive pitch and prioritize reducing asymmetric thrust and recovering control as trained."
+  },
+  {
+    "level": "MEI",
+    "category": "Multi-Engine Ops",
+    "source": "Airplane Flying Handbook; aircraft POH/AFM",
+    "topic": "Zero-Sideslip Teaching",
+    "prompt": "How should an instructor teach zero sideslip after an engine failure?",
+    "answer": "Explain the relationship among rudder, bank, sideslip, drag, and aircraft-specific indication (such as a ball or inclinometer), then demonstrate using the POH/AFM and ACS technique. Do not prescribe one bank angle or instrument indication for all twins."
+  },
+  {
+    "level": "MEI",
+    "category": "Multi-Engine Ops",
+    "source": "Airplane Flying Handbook; aircraft POH/AFM",
+    "topic": "Engine-Out Configuration and Drag",
+    "prompt": "Why is prompt configuration management important after an engine failure?",
+    "answer": "Gear, flaps, cowl flaps, propeller state, and other configuration choices can materially alter drag and performance. Prioritize control and the approved checklist sequence; retract or change anything only when the aircraft procedure and conditions permit."
+  },
+  {
+    "level": "MEI",
+    "category": "Multi-Engine Instruction",
+    "source": "14 CFR §§ 61.63, 61.195; AC 61-65",
+    "topic": "Multi-Engine Training Endorsements",
+    "prompt": "What should an MEI verify before endorsing an applicant for a multiengine practical test?",
+    "answer": "Verify the applicable certificate/rating prerequisites, required training and aeronautical experience, proficiency, knowledge-test status where applicable, and correct endorsement. Use current Part 61 and AC 61-65 wording; multiengine airplane, instrument, and instructor privileges have distinct requirements."
+  },
+  {
+    "level": "MEI",
+    "category": "Multi-Engine Instruction",
+    "source": "Current Flight Instructor and Multi-Engine ACS; POH/AFM",
+    "topic": "Teaching Engine-Out Decision-Making",
+    "prompt": "How can an MEI teach sound decisions during simulated engine failures?",
+    "answer": "Brief the simulation boundaries and transfer-of-control signals, introduce failures only in approved conditions, observe the learner's control and prioritization, and intervene before safety margins erode. Debrief recognition, aircraft-specific actions, performance, and decision points; never simulate an actual shutdown unless specifically authorized and safe under the aircraft procedure."
+  },
+  {
+    "level": "PPL",
+    "category": "Weather",
+    "source": "AIM; Aviation Weather Handbook",
+    "topic": "METAR Interpretation",
+    "prompt": "What information should you extract from a METAR before a VFR flight?",
+    "answer": "Identify station and observation time, wind/gusts, visibility, present weather, sky condition/ceiling, temperature/dew point, altimeter, and remarks. Check whether it is automated, its age, nearby stations, trends, and terrain effects; a METAR is a point observation, not a complete route forecast."
+  },
+  {
+    "level": "PPL",
+    "category": "Weather",
+    "source": "AIM; Aviation Weather Handbook",
+    "topic": "TAF Interpretation",
+    "prompt": "How should a pilot interpret the time periods and change groups in a TAF?",
+    "answer": "Check the valid period and UTC times, prevailing conditions, and temporary or probability/change groups such as TEMPO, FM, and PROB where issued. Determine what conditions are forecast at departure, en route, destination, and alternate times. A TAF is a forecast with uncertainty, not a guarantee."
+  },
+  {
+    "level": "PPL",
+    "category": "Weather",
+    "source": "AIM; Aviation Weather Handbook",
+    "topic": "Weather Briefing Sources",
+    "prompt": "What should a complete preflight weather review include beyond a single METAR or app display?",
+    "answer": "Use current official sources to assess observations, forecasts, advisories, radar/satellite information, winds, icing, turbulence, convection, and NOTAMs along the route and at usable alternatives. Consider product age, coverage, limitations, and trends; obtain a briefing appropriate to the flight and update it when conditions change."
+  },
+  {
+    "level": "PPL",
+    "category": "Airspace & Weather",
+    "source": "14 CFR § 91.155",
+    "topic": "VFR Weather Minimums by Airspace",
+    "prompt": "How do VFR visibility and cloud-clearance minimums vary among Classes B, C/D/E, and G?",
+    "answer": "They vary by airspace, altitude, day/night, and proximity to airports. Class B generally requires 3 SM and clear of clouds; C/D/E commonly require 3 SM visibility, 500 ft below, 1,000 ft above, and 2,000 ft horizontal below 10,000 ft MSL, with different minima at/above 10,000; Class G has several altitude/day/night combinations. Always consult the current § 91.155 table and applicable exceptions."
+  },
+  {
+    "level": "PPL",
+    "category": "Regulations",
+    "source": "14 CFR § 91.205",
+    "topic": "Day and Night VFR Equipment",
+    "prompt": "How do required instruments and equipment differ for day and night VFR?",
+    "answer": "Section 91.205 lists equipment for powered civil aircraft with standard category airworthiness certificates, with additional night requirements such as position lights, anticollision lights, an electrical energy source, and spare fuses or circuit breakers as specified. Aircraft certification, equipment lists, ADs, and intended operation can add requirements; check the current rule and POH."
+  },
+  {
+    "level": "PPL",
+    "category": "Regulations",
+    "source": "14 CFR § 61.57(b)",
+    "topic": "Passenger-Carrying Night Currency",
+    "prompt": "What recent experience is generally required to carry passengers at night in an airplane?",
+    "answer": "Within the preceding 90 days, the pilot must have made three takeoffs and three landings to a full stop during the period beginning 1 hour after sunset and ending 1 hour before sunrise, in the same category, class, and type if a type rating is required. Review the current rule and exceptions."
+  },
+  {
+    "level": "PPL",
+    "category": "Regulations",
+    "source": "14 CFR § 91.17",
+    "topic": "Alcohol and Flight",
+    "prompt": "What are the basic restrictions on acting as a required crewmember after consuming alcohol?",
+    "answer": "A person may not act as a crewmember within 8 hours after consuming alcohol, while under the influence, while using a drug that affects faculties contrary to safety, or with a blood alcohol concentration of 0.04 or greater. The 8-hour interval is a legal minimum, not proof of fitness."
+  },
+  {
+    "level": "PPL",
+    "category": "Collision Avoidance",
+    "source": "14 CFR §§ 91.111, 91.113; AIM",
+    "topic": "See-and-Avoid and Right-of-Way",
+    "prompt": "What is the pilot's responsibility for collision avoidance when operating in VMC?",
+    "answer": "Maintain vigilance and use every available means to see and avoid other aircraft; right-of-way rules do not relieve the pilot of collision-avoidance responsibility. Consider blind spots, closure rate, workload, traffic displays' limitations, and ATC advisories."
+  },
+  {
+    "level": "PPL",
+    "category": "Collision Avoidance",
+    "source": "AIM; airport diagram and local procedures",
+    "topic": "Runway Incursion Prevention",
+    "prompt": "What habits help prevent runway incursions?",
+    "answer": "Study the airport diagram and NOTAMs, brief the taxi route, read back hold-short instructions, stop at hold-short markings/signs, maintain position awareness, and clarify any uncertainty before moving. Avoid heads-down tasks while taxiing and never enter a runway without the required clearance."
+  },
+  {
+    "level": "PPL",
+    "category": "Aerodynamics",
+    "source": "Airplane Flying Handbook; aircraft POH/AFM",
+    "topic": "Stall Recognition and Recovery",
+    "prompt": "What is the fundamental aerodynamic cause of a stall, and what should guide recovery?",
+    "answer": "A stall occurs when the wing exceeds its critical angle of attack, at any airspeed or attitude. Reduce angle of attack and use the aircraft-specific recovery procedure while maintaining coordination and respecting altitude/terrain. Add power and configure as directed by the POH/training; avoid abrupt secondary inputs."
+  },
+  {
+    "level": "PPL",
+    "category": "Aerodynamics",
+    "source": "Airplane Flying Handbook; aircraft POH/AFM",
+    "topic": "Spin Awareness",
+    "prompt": "What conditions can lead from a stall to a spin, and what is the proper recovery reference?",
+    "answer": "A spin requires a stalled wing with yaw/autorotation; uncoordinated control near a stall increases risk. Prevent it with coordinated flight and prompt stall recognition. If a spin occurs, use the aircraft-approved spin-recovery procedure and training; do not assume one generic mnemonic applies to every airplane."
+  },
+  {
+    "level": "PPL",
+    "category": "Operations",
+    "source": "AIM; aircraft POH/AFM",
+    "topic": "Wake Turbulence",
+    "prompt": "How should a light aircraft reduce wake-turbulence risk behind a larger aircraft?",
+    "answer": "Wake vortices sink and drift with wind. When practical, remain above the preceding aircraft's flight path, land beyond its touchdown point, and take off before its rotation point while climbing above its path. Apply ATC instructions and current AIM guidance; avoid the area if spacing or conditions are uncertain."
+  },
+  {
+    "level": "IR",
+    "category": "Regulations",
+    "source": "14 CFR § 61.57(c)",
+    "topic": "Instrument Currency Grace Period and IPC",
+    "prompt": "What happens if a pilot is not instrument-current for more than six calendar months?",
+    "answer": "After the six-calendar-month period in which the required instrument experience was not accomplished, the pilot may not act as PIC under IFR until completing an instrument proficiency check under § 61.57(d). The six-month period is not a rolling 180 days; verify the exact current rule."
+  },
+  {
+    "level": "IR",
+    "category": "IFR Planning",
+    "source": "14 CFR § 91.169; current instrument approach charts",
+    "topic": "Alternate Approach Availability",
+    "prompt": "Why must an IFR pilot check approach availability and alternate minimums at the alternate?",
+    "answer": "An airport may be unsuitable as an alternate because no usable instrument approach is available, a procedure is NOTAMed out, or published/nonstandard alternate minimums cannot be met. Apply § 91.169, the current chart's alternate-minimums notes, NOTAMs, forecast timing, and aircraft capability."
+  },
+  {
+    "level": "IR",
+    "category": "IFR Decision-Making",
+    "source": "AIM; Aviation Weather Handbook",
+    "topic": "Icing Encounter in IMC",
+    "prompt": "What should an IFR pilot do if icing accumulates faster than expected?",
+    "answer": "Treat accumulation as an urgent change in risk. Use aircraft-approved anti-ice/deice equipment and limitations, advise ATC, and request a route or altitude that exits icing; divert or descend/land when appropriate. Do not assume equipment can handle continued exposure or use a generic maneuver instead of the AFM/POH."
+  },
+  {
+    "level": "CPL",
+    "category": "Regulations",
+    "source": "14 CFR §§ 61.133, 61.129",
+    "topic": "Commercial Aeronautical Experience",
+    "prompt": "Where should an applicant verify commercial-pilot aeronautical experience requirements?",
+    "answer": "Use the applicable § 61.129 requirements for the certificate sought, including total time, training, cross-country, instrument, night, and task-specific experience as applicable. Track qualifying flights and endorsements contemporaneously; do not rely on a generic hour total or another category/class pathway."
+  },
+  {
+    "level": "CPL",
+    "category": "Risk Management",
+    "source": "Airplane Flying Handbook; current Commercial Pilot ACS",
+    "topic": "Emergency Approach and Landing",
+    "prompt": "What priorities should guide an emergency approach and landing?",
+    "answer": "Maintain aircraft control, select a suitable landing area, manage energy and configuration, complete relevant checklist actions when workload permits, and communicate if able. Plan for wind, terrain, obstacles, and survivability; exact procedures depend on the aircraft and emergency."
+  },
+  {
+    "level": "CFI",
+    "category": "FOI",
+    "source": "Aviation Instructor's Handbook",
+    "topic": "Domains of Learning",
+    "prompt": "What are the three domains of learning, and why should an instructor consider each?",
+    "answer": "The cognitive domain concerns knowledge, the psychomotor domain physical skills, and the affective domain attitudes/values. Aviation instruction often integrates all three; a learner may explain a procedure but still need practice performing it and developing sound judgment."
+  },
+  {
+    "level": "CFI",
+    "category": "Endorsements",
+    "source": "14 CFR §§ 61.87, 61.89; AC 61-65",
+    "topic": "Student Pilot Limitations",
+    "prompt": "What should a CFI review with a student pilot about solo-flight limitations?",
+    "answer": "Review applicable endorsements, route/airport/airspace limitations, aircraft category/class and make/model limits, weather and visibility restrictions, passenger prohibition, and other § 61.89 limitations. Requirements vary by operation and endorsement; use current regulations and AC 61-65."
+  },
+  {
+    "level": "CFII",
+    "category": "Teaching IFR",
+    "source": "Instrument Flying Handbook; Aviation Instructor's Handbook",
+    "topic": "Teaching IFR Workload Management",
+    "prompt": "How can a CFII help a learner manage workload during a high-workload IFR phase?",
+    "answer": "Teach anticipation and task prioritization: aviate, navigate, communicate, then manage secondary tasks as appropriate. Brief and configure early, use checklists and automation within proficiency, and simplify or ask ATC for help when saturated. Aircraft and situation determine the exact priority."
+  },
+  {
+    "level": "MEI",
+    "category": "Multi-Engine Perf",
+    "source": "Airplane Flying Handbook; aircraft POH/AFM",
+    "topic": "Vyse and Vxse",
+    "prompt": "What do Vyse and Vxse represent, and where must their values come from?",
+    "answer": "Vyse is best single-engine rate-of-climb speed; Vxse is best single-engine angle-of-climb speed when published for the airplane. Use the aircraft's markings and POH/AFM, and understand their configuration/weight assumptions. Neither guarantees a climb or replaces control and performance decisions."
+  }
+];
     const STORAGE_KEY = "pilot_study_progress_v1";
     let items = [];
     let progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
@@ -493,8 +1495,7 @@
       render();
     }));
 
-    fetch("./data/study-items.json")
-      .then(r => { if (!r.ok) throw new Error("Failed to load data/study-items.json"); return r.json(); })
+    Promise.resolve(STUDY_ITEMS)
       .then(data => { items = data; populateCategories(); render(); })
       .catch(err => { statsEl.textContent = err.message; });
   </script>
