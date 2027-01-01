@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pilot Study Guide (PPL–MEI)</title>
   <style>
-    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; --warn: #f59e0b; }
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; --warn: #f59e0b; --bad: #ef4444; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
     header { padding: 1.25rem 1.5rem; border-bottom: 1px solid #334155; }
     header h1 { margin: 0 0 0.25rem; font-size: 1.5rem; }
     main { max-width: 960px; margin: 0 auto; padding: 1.25rem 1.5rem 3rem; display: grid; gap: 1rem; }
     .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
-    select, input, button { padding: 0.55rem 0.75rem; border-radius: 0.5rem; border: 1px solid #475569; background: var(--card); color: var(--text); font-size: 0.9rem; }
+    select, input, textarea, button { padding: 0.55rem 0.75rem; border-radius: 0.5rem; border: 1px solid #475569; background: var(--card); color: var(--text); font-size: 0.9rem; font-family: inherit; }
     input[type="search"] { flex: 1 1 180px; }
+    textarea { width: 100%; min-height: 88px; resize: vertical; }
     button { cursor: pointer; }
     button:hover { border-color: var(--accent); }
     button.active { border-color: var(--accent); background: #0c4a6e; }
@@ -24,12 +25,19 @@
     .stats { color: var(--muted); font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; }
     .focus-wrap { max-width: 780px; width: 100%; margin: 0 auto; display: grid; gap: 0.9rem; }
     .card { background: var(--card); border: 1px solid #334155; border-radius: 0.85rem; padding: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; }
-    .focus-wrap .card { min-height: 270px; }
     .card.mastered { border-color: var(--ok); }
     .card.review { border-color: var(--warn); }
     .meta { color: var(--accent); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
     .card h2, .card h3 { margin: 0; }
     .card p { margin: 0; line-height: 1.55; font-size: 1.05rem; }
+    .mc-options { display: grid; gap: 0.5rem; }
+    .mc-opt { text-align: left; line-height: 1.4; }
+    .mc-opt.correct { border-color: var(--ok); background: #14532d; }
+    .mc-opt.wrong { border-color: var(--bad); background: #7f1d1d; }
+    .feedback { padding: 0.65rem 0.85rem; border-radius: 0.5rem; font-size: 0.9rem; border: 1px solid #475569; background: #0f172a; }
+    .feedback.good { border-color: var(--ok); color: #86efac; }
+    .feedback.partial { border-color: var(--warn); color: #fde68a; }
+    .feedback.bad { border-color: var(--bad); color: #fca5a5; }
     .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.25rem; }
     .focus-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; align-items: center; }
     .answer { margin-top: 0.5rem; padding-top: 0.75rem; border-top: 1px dashed #475569; display: none; line-height: 1.55; color: #e2e8f0; }
@@ -46,6 +54,11 @@
 
   <main>
     <div class="controls">
+      <select id="answerMode" title="Study Mode">
+        <option value="flashcard">Mode: Flashcard</option>
+        <option value="mc">Mode: Multiple Choice</option>
+        <option value="typed">Mode: Type Answer (Close Enough)</option>
+      </select>
       <button id="focusBtn" type="button" class="active">1-at-a-Time</button>
       <button id="gridBtn" type="button">All Cards (Grid)</button>
       <button id="autoBtn" type="button">Auto-advance: Off</button>
@@ -77,15 +90,20 @@
 
   <script>
     const STORAGE_KEY = "pilot_study_progress_v1";
+    const STOPWORDS = new Set(["the","and","for","with","from","that","this","into","when","what","which","are","is","was","were","be","been","to","of","in","on","at","by","an","as","or","it","not","each","more","less","than","after","before","during","over","under"]);
     let items = [];
     let progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    let mode = "focus";
+    let viewMode = "focus";
+    let answerMode = "flashcard";
     let autoAdvance = false;
     let index = 0;
     let showAnswer = false;
+    let mcCache = {};
+    let typedState = {};
 
     const containerEl = document.getElementById("container");
     const statsEl = document.getElementById("stats");
+    const answerModeEl = document.getElementById("answerMode");
     const levelEl = document.getElementById("levelFilter");
     const catEl = document.getElementById("categoryFilter");
     const statusEl = document.getElementById("statusFilter");
@@ -94,8 +112,91 @@
     const gridBtn = document.getElementById("gridBtn");
     const autoBtn = document.getElementById("autoBtn");
 
-    const itemId = (item) => `${item.level}|${item.topic}`;
+    const itemId = (item) => `${item.level}\vert{}${item.topic}`;
     const esc = (str) => String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    const norm = (str) => String(str || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      const dp = Array.from({ length: m + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          dp[i][j] = a[i - 1] === b[j - 1]
+            ? dp[i - 1][j - 1]
+            : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function tokenMatches(userTok, targetTok) {
+      if (userTok === targetTok) return true;
+      if (targetTok.length >= 4 && userTok.startsWith(targetTok.slice(0, 4))) return true;
+      const dist = levenshtein(userTok, targetTok);
+      const maxLen = Math.max(userTok.length, targetTok.length);
+      return maxLen >= 4 && dist <= Math.max(1, Math.floor(maxLen * 0.3));
+    }
+
+    function gradeTypedAnswer(item, userInput) {
+      const userNorm = norm(userInput);
+      const ansNorm = norm(item.answer);
+      if (!userNorm) return { verdict: "bad", label: "Enter an answer to check.", score: 0 };
+
+      const userTokens = userNorm.split(" ").filter(t => t.length > 1 && !STOPWORDS.has(t));
+      const explicitKeywords = Array.isArray(item.keywords) && item.keywords.length ? item.keywords.map(norm) : null;
+
+      if (explicitKeywords) {
+        let hits = 0;
+        const matched = [];
+        for (const kw of explicitKeywords) {
+          const kwTokens = kw.split(" ").filter(Boolean);
+          const found = userNorm.includes(kw) || kwTokens.every(kt => userTokens.some(ut => tokenMatches(ut, kt)));
+          if (found) { hits++; matched.push(kw); }
+        }
+        const ratio = hits / explicitKeywords.length;
+        if (ratio >= 0.5 || hits >= 2) {
+          return { verdict: "good", label: `Close enough (${hits}/${explicitKeywords.length} key concepts matched:${matched.join(", ")}).`, score: ratio };
+        }
+        if (hits === 1) {
+          return { verdict: "partial", label: `Partial match (${matched.join(", ")}). Review the full FAA answer below.`, score: ratio };
+        }
+        return { verdict: "bad", label: "Not quite—compare your answer against the FAA reference below.", score: 0 };
+      }
+
+      const ansTokens = [...new Set(ansNorm.split(" ").filter(t => t.length > 2 && !STOPWORDS.has(t)))];
+      const matched = ansTokens.filter(at => userTokens.some(ut => tokenMatches(ut, at)));
+      const ratio = ansTokens.length ? matched.length / ansTokens.length : 0;
+      const substringHit = ansNorm.includes(userNorm) && userNorm.length >= 10;
+
+      if (substringHit || ratio >= 0.35 || matched.length >= 4) {
+        return { verdict: "good", label: `Close enough (${matched.length} key terms matched).`, score: ratio };
+      }
+      if (ratio >= 0.18 || matched.length >= 2) {
+        return { verdict: "partial", label: `Partial match (${matched.slice(0, 5).join(", ")}).`, score: ratio };
+      }
+      return { verdict: "bad", label: "Low match—check the full answer below.", score: ratio };
+    }
+
+    function getMcOptions(item) {
+      const id = itemId(item);
+      if (mcCache[id]) return mcCache[id];
+
+      const pool = items.filter(x => itemId(x) !== id);
+      pool.sort((a, b) => {
+        const aScore = (a.level === item.level ? 2 : 0) + (a.category === item.category ? 1 : 0);
+        const bScore = (b.level === item.level ? 2 : 0) + (b.category === item.category ? 1 : 0);
+        return bScore - aScore + (Math.random() - 0.5);
+      });
+
+      const distractors = pool.slice(0, 3).map(x => x.answer);
+      const options = [item.answer, ...distractors]
+        .map((text, i) => ({ text, correct: i === 0 }))
+        .sort(() => Math.random() - 0.5);
+
+      mcCache[id] = options;
+      return options;
+    }
 
     function filteredItems() {
       const lvl = levelEl.value;
@@ -108,16 +209,16 @@
         return (lvl === "ALL" || item.level === lvl) &&
           (cat === "ALL" || item.category === cat) &&
           (st === "ALL" || state === st) &&
-          (!q || `${item.level} ${item.category} ${item.source} ${item.topic} ${item.prompt} ${item.answer}`.toLowerCase().includes(q));
+          (!q || `${item.level}${item.category} ${item.source}${item.topic} ${item.prompt}${item.answer}`.toLowerCase().includes(q));
       });
     }
 
-    function setMark(id, state) {
-      if (progress[id] === state) delete progress[id];
+    function setMark(id, state, force = false) {
+      if (!force && progress[id] === state) delete progress[id];
       else progress[id] = state;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
 
-      if (mode === "focus" && autoAdvance) {
+      if (viewMode === "focus" && autoAdvance) {
         const list = filteredItems();
         showAnswer = false;
         if (list.length && index >= list.length) index = list.length - 1;
@@ -137,98 +238,52 @@
     function populateCategories() {
       const cats = [...new Set(items.map(i => i.category).filter(Boolean))].sort();
       catEl.innerHTML = `<option value="ALL">All Categories</option>` +
-        cats.map(c => `<option value="${c}">${c}</option>`).join("");
-    }
-
-    function render() {
-      const list = filteredItems();
-      if (index >= list.length) index = 0;
-
-      const mastered = list.filter(i => progress[itemId(i)] === "MASTERED").length;
-      const review = list.filter(i => progress[itemId(i)] === "REVIEW").length;
-      statsEl.innerHTML =
-        `<span>${list.length} matching • ${mastered} mastered • ${review} need study</span>` +
-        (mode === "focus" && list.length ? `<span>Question ${index + 1} of ${list.length}</span>` : "");
+        cats.map(c => `<option value="${c}">${c}</option>`).join(""); }  function pickMc(id, isCorrect, optIdx) { mcCache[id].picked = optIdx; showAnswer = true; setMark(id, isCorrect ? "MASTERED" : "REVIEW", true); }  function submitTyped(id) { const item = items.find(x => itemId(x) === id); const inputEl = document.getElementById("typed-input"); if (!item \vert{}\vert{} !inputEl) return; const result = gradeTypedAnswer(item, inputEl.value); typedState[id] = { text: inputEl.value, result }; showAnswer = true; setMark(id, result.verdict === "good" ? "MASTERED" : "REVIEW", true); }  function render() { const list = filteredItems(); if (index >= list.length) index = 0;  const mastered = list.filter(i => progress[itemId(i)] === "MASTERED").length; const review = list.filter(i => progress[itemId(i)] === "REVIEW").length; statsEl.innerHTML = `<span>${list.length} matching • ${mastered} mastered • ${review} need study</span>` +
+        (viewMode === "focus" && list.length ? `<span>Question ${index + 1} of${list.length}</span>` : "");
 
       if (!list.length) {
         containerEl.innerHTML = `<p class="source">No questions match those filters.</p>`;
         return;
       }
 
-      if (mode === "focus") {
+      if (viewMode === "focus") {
         const item = list[index];
         const id = itemId(item);
         const state = progress[id] || "";
         const cls = state === "MASTERED" ? "mastered" : state === "REVIEW" ? "review" : "";
+        let interactiveHtml = "";
+
+        if (answerMode === "mc") {
+          const opts = getMcOptions(item);
+          const picked = opts.picked;
+          interactiveHtml = `<div class="mc-options">` + opts.map((o, i) => {
+            let optCls = "mc-opt";
+            if (picked !== undefined) {
+              if (o.correct) optCls += " correct";
+              else if (i === picked) optCls += " wrong";
+            }
+            return `<button type="button" class="${optCls}" onclick="pickMc('${esc(id)}', ${o.correct},${i})">${String.fromCharCode(65 + i)}.${o.text}</button>`;
+          }).join("") + `</div>`;
+        } else if (answerMode === "typed") {
+          const prev = typedState[id];
+          interactiveHtml = `
+            <textarea id="typed-input" placeholder="Type your answer (key concepts & minor typos are fine)...">${prev ? prev.text : ""}</textarea>
+            <div class="actions">
+              <button type="button" onclick="submitTyped('${esc(id)}')">Check Answer & Reveal</button>
+            </div>
+            ${prev ? `<div class="feedback ${prev.result.verdict}">${prev.result.label}</div>` : ""}
+          `;
+        }
+
         containerEl.innerHTML = `
           <div class="focus-wrap">
             <article class="card ${cls}">
-              <div class="meta">${item.level} • ${item.category || "General"} • ${item.source}</div>
+              <div class="meta">${item.level} • ${item.category \vert{}\vert{} "General"} • ${item.source}</div>
               <h2>${item.topic}</h2>
-              <p>${item.prompt}</p>
+              <p>${item.prompt}</p>${interactiveHtml}
               <div class="actions">
-                <button type="button" onclick="showAnswer = !showAnswer; render();">${showAnswer ? "Hide Answer" : "Show Answer"}</button>
+                <button type="button" onclick="showAnswer = !showAnswer; render();">${showAnswer ? "Hide FAA Answer" : "Reveal FAA Answer"}</button>
                 <button type="button" class="btn-ok ${state === "MASTERED" ? "selected" : ""}" onclick="setMark('${esc(id)}', 'MASTERED')">${state === "MASTERED" ? "✓ Mastered (click to undo)" : "Mastered"}</button>
                 <button type="button" class="btn-warn ${state === "REVIEW" ? "selected" : ""}" onclick="setMark('${esc(id)}', 'REVIEW')">${state === "REVIEW" ? "⚑ Needs Study (click to undo)" : "Needs Study"}</button>
               </div>
-              <div class="answer ${showAnswer ? "show" : ""}">${item.answer}</div>
-            </article>
-            <div class="focus-nav">
-              <button type="button" onclick="step(-1)">← Previous Question</button>
-              <button type="button" onclick="step(1)">Next Question →</button>
-            </div>
-          </div>
-        `;
-      } else {
-        containerEl.innerHTML = `<div class="grid">` + list.map((item, i) => {
-          const id = itemId(item);
-          const state = progress[id] || "";
-          const cls = state === "MASTERED" ? "mastered" : state === "REVIEW" ? "review" : "";
-          return `
-            <article class="card ${cls}">
-              <div class="meta">${item.level} • ${item.category || "General"} • ${item.source}</div>
-              <h3>${item.topic}</h3>
-              <p>${item.prompt}</p>
-              <div class="actions">
-                <button type="button" onclick="document.getElementById('a-${i}').classList.toggle('show')">Show/Hide Answer</button>
-                <button type="button" class="btn-ok ${state === "MASTERED" ? "selected" : ""}" onclick="setMark('${esc(id)}', 'MASTERED')">${state === "MASTERED" ? "✓ Mastered" : "Mastered"}</button>
-                <button type="button" class="btn-warn ${state === "REVIEW" ? "selected" : ""}" onclick="setMark('${esc(id)}', 'REVIEW')">${state === "REVIEW" ? "⚑ Needs Study" : "Needs Study"}</button>
-              </div>
-              <div id="a-${i}" class="answer">${item.answer}</div>
-            </article>
-          `;
-        }).join("") + `</div>`;
-      }
-    }
-
-    focusBtn.addEventListener("click", () => { mode = "focus"; focusBtn.classList.add("active"); gridBtn.classList.remove("active"); showAnswer = false; render(); });
-    gridBtn.addEventListener("click", () => { mode = "grid"; gridBtn.classList.add("active"); focusBtn.classList.remove("active"); render(); });
-    autoBtn.addEventListener("click", () => {
-      autoAdvance = !autoAdvance;
-      autoBtn.classList.toggle("active", autoAdvance);
-      autoBtn.textContent = `Auto-advance: ${autoAdvance ? "On" : "Off"}`;
-    });
-
-    document.getElementById("shuffleBtn").addEventListener("click", () => {
-      for (let i = items.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [items[i], items[j]] = [items[j], items[i]];
-      }
-      index = 0;
-      showAnswer = false;
-      render();
-    });
-
-    [levelEl, catEl, statusEl, searchEl].forEach(el => el.addEventListener("input", () => {
-      index = 0;
-      showAnswer = false;
-      render();
-    }));
-
-    fetch("./data/study-items.json")
-      .then(r => { if (!r.ok) throw new Error("Failed to load data/study-items.json"); return r.json(); })
-      .then(data => { items = data; populateCategories(); render(); })
-      .catch(err => { statsEl.textContent = err.message; });
-  </script>
-</body>
-</html>
+              <div class="answer ${show
