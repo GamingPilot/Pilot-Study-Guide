@@ -36,18 +36,27 @@
     .answer.show { display: block; }
     .source { color: var(--muted); font-size: 0.82rem; margin: 0; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1rem; }
+    .teach-wrap { max-width: 780px; width: 100%; margin: 0 auto; display: grid; gap: 0.9rem; }
+    .teach-wrap textarea { width: 100%; min-height: 130px; resize: vertical; padding: 0.75rem; border-radius: 0.5rem; border: 1px solid #475569; background: #0f172a; color: var(--text); font: inherit; line-height: 1.5; }
+    .teach-wrap label { line-height: 1.45; }
+    .teach-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    .feedback { padding: 0.85rem; border-left: 3px solid var(--accent); background: #0f172a; line-height: 1.5; }
+    .rubric { display: grid; gap: 0.55rem; }
+    .rubric label { display: flex; align-items: flex-start; gap: 0.55rem; }
+    .rubric input { margin-top: 0.2rem; }
   </style>
 </head>
 <body>
   <header>
     <h1>Pilot Study Guide (PPL → MEI)</h1>
-    <p class="source">FAA-approved general study topics (PHAK, AFH, IFHB, AIH, IPH, 14 CFR). Aircraft-specific POH/AFM modules can be added later.</p>
+    <p class="source">A broad PPL-through-MEI knowledge review based on FAA handbooks, ACS, AIM, and 14 CFR. This is a study aid, not an FAA-approved or exhaustive reference. Verify current regulations, charts, weather, ACS, and aircraft-specific procedures in the current POH/AFM and checklists.</p>
   </header>
 
   <main>
     <div class="controls">
       <button id="focusBtn" type="button" class="active">1-at-a-Time</button>
       <button id="gridBtn" type="button">All Cards (Grid)</button>
+      <button id="teachBtn" type="button">Teach / Coach</button>
       <button id="autoBtn" type="button">Auto-advance: Off</button>
       <select id="levelFilter">
         <option value="ALL">All Levels (PPL–MEI)</option>
@@ -72,6 +81,7 @@
     </div>
 
     <div id="stats" class="stats">Loading study bank...</div>
+    <p id="voiceNotice" class="source" hidden>Voice recognition is optional and depends on your browser. Your browser may process microphone audio using its own speech service. Typing works without microphone access; this study page itself has no AI conversation service.</p>
     <div id="container"></div>
   </main>
 
@@ -83,6 +93,13 @@
     let autoAdvance = false;
     let index = 0;
     let showAnswer = false;
+    let lessonIndex = 0;
+    let practiceType = "learner";
+    let teachResponse = "";
+    let teachFeedback = null;
+    let showLessonAnswer = false;
+    let checkedTeachingCriteria = new Set();
+    let activeRecognition = null;
 
     const containerEl = document.getElementById("container");
     const statsEl = document.getElementById("stats");
@@ -92,7 +109,9 @@
     const searchEl = document.getElementById("searchInput");
     const focusBtn = document.getElementById("focusBtn");
     const gridBtn = document.getElementById("gridBtn");
+    const teachBtn = document.getElementById("teachBtn");
     const autoBtn = document.getElementById("autoBtn");
+    const voiceNoticeEl = document.getElementById("voiceNotice");
 
     const itemId = (item) => `${item.level}|${item.topic}`;
     const esc = (str) => String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
@@ -110,6 +129,216 @@
           (st === "ALL" || state === st) &&
           (!q || `${item.level} ${item.category} ${item.source} ${item.topic} ${item.prompt} ${item.answer}`.toLowerCase().includes(q));
       });
+    }
+
+    function lessonItems() {
+      return items.filter(item =>
+        (levelEl.value === "ALL" || item.level === levelEl.value) &&
+        (catEl.value === "ALL" || item.category === catEl.value)
+      );
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        document.getElementById("voiceStatus").textContent = "Speech playback is not available in this browser.";
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "en-US";
+      utterance.onerror = () => {
+        const status = document.getElementById("voiceStatus");
+        if (status) status.textContent = "Speech playback failed. You can continue by reading or typing.";
+      };
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function stopVoiceInput() {
+      if (activeRecognition) {
+        activeRecognition.stop();
+        activeRecognition = null;
+      }
+    }
+
+    function renderTeach(list) {
+      if (!list.length) {
+        containerEl.innerHTML = `<p class="source">No lessons match the selected level and category.</p>`;
+        return;
+      }
+      if (lessonIndex >= list.length) lessonIndex = 0;
+      const item = list[lessonIndex];
+      const isInstructor = practiceType === "instructor";
+      const instructorRubric = [
+        ["objective", "Did you state a clear learning objective?"],
+        ["explain", "Did you explain the key idea and why it matters?"],
+        ["risk", "Did you connect the topic to practical risk management?"],
+        ["check", "Did you ask a question or use a check for understanding?"],
+        ["source", "Did you identify the applicable FAA or aircraft-specific reference and its limits?"]
+      ];
+      containerEl.innerHTML = `
+        <div class="teach-wrap">
+          <article class="card">
+            <div class="meta">${item.level} • ${item.category} • ${item.source}</div>
+            <h2>${item.topic}</h2>
+            <label for="practiceType">Practice as</label>
+            <select id="practiceType">
+              <option value="learner">Learner teach-back</option>
+              <option value="instructor">Instructor rehearsal (CFI / CFII / MEI)</option>
+            </select>
+            <p class="source">Lessons follow the selected level and category; search and progress filters do not change this lesson sequence.</p>
+            <p>${isInstructor ? "Teach this as a short lesson to a student. Explain the concept, why it matters, and how you would check understanding." : "Try to explain this concept in your own words before opening the reference."}</p>
+            <p><strong>Lesson question:</strong> ${item.prompt}</p>
+            <div class="teach-controls">
+              <button id="speakPromptBtn" type="button">Read prompt aloud</button>
+              <button id="voiceBtn" type="button">Start voice input</button>
+              <span id="voiceStatus" class="source" aria-live="polite"></span>
+            </div>
+            <label for="teachResponse">${isInstructor ? "Your mini-lesson" : "Your explanation"}</label>
+            <textarea id="teachResponse" placeholder="Type your explanation, or use voice input if available."></textarea>
+            ${isInstructor ? `<div class="rubric"><strong>Teaching self-check</strong>${instructorRubric.map(([id, label]) => `<label><input type="checkbox" data-criterion="${id}"> ${label}</label>`).join("")}</div>` : ""}
+            <div class="teach-controls">
+              <button id="feedbackBtn" type="button">${isInstructor ? "Get teaching feedback" : "Review my explanation"}</button>
+              <button id="referenceBtn" type="button">${showLessonAnswer ? "Hide reference answer" : "Show reference answer"}</button>
+              <button id="speakReferenceBtn" type="button">Read reference aloud</button>
+              ${teachFeedback ? `<button id="speakFeedbackBtn" type="button">Read feedback aloud</button>` : ""}
+            </div>
+            ${teachFeedback ? `<div class="feedback" role="status">${teachFeedback}</div>` : ""}
+            <div class="answer ${showLessonAnswer ? "show" : ""}"><strong>Reference answer</strong><br>${item.answer}</div>
+            <p class="source">Practice feedback is a learning aid, not AI grading or operational guidance. Confirm technical answers against current regulations, FAA references, and the aircraft POH/AFM.</p>
+          </article>
+          <div class="focus-nav">
+            <button id="previousLessonBtn" type="button">← Previous lesson</button>
+            <span class="source">Lesson ${lessonIndex + 1} of ${list.length}</span>
+            <button id="nextLessonBtn" type="button">Next lesson →</button>
+          </div>
+        </div>
+      `;
+      const responseEl = document.getElementById("teachResponse");
+      responseEl.value = teachResponse;
+      document.getElementById("practiceType").value = practiceType;
+      containerEl.querySelectorAll("[data-criterion]").forEach(input => {
+        input.checked = checkedTeachingCriteria.has(input.dataset.criterion);
+        input.addEventListener("change", () => {
+          if (input.checked) checkedTeachingCriteria.add(input.dataset.criterion);
+          else checkedTeachingCriteria.delete(input.dataset.criterion);
+        });
+      });
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const voiceBtn = document.getElementById("voiceBtn");
+      if (!SpeechRecognition) {
+        voiceBtn.disabled = true;
+        document.getElementById("voiceStatus").textContent = "Voice input is not supported here; type your response instead.";
+      }
+      if (!("speechSynthesis" in window)) document.getElementById("speakPromptBtn").disabled = true;
+
+      responseEl.addEventListener("input", () => { teachResponse = responseEl.value; });
+      document.getElementById("practiceType").addEventListener("change", event => {
+        practiceType = event.target.value;
+        teachResponse = "";
+        teachFeedback = null;
+        checkedTeachingCriteria.clear();
+        showLessonAnswer = false;
+        stopVoiceInput();
+        render();
+      });
+      document.getElementById("speakPromptBtn").addEventListener("click", () => speakText(item.prompt));
+      const speakReferenceBtn = document.getElementById("speakReferenceBtn");
+      speakReferenceBtn.addEventListener("click", () => speakText(item.answer));
+      if (!("speechSynthesis" in window)) speakReferenceBtn.disabled = true;
+      if (teachFeedback) {
+        document.getElementById("speakFeedbackBtn").addEventListener("click", () => speakText(teachFeedback));
+        if (!("speechSynthesis" in window)) document.getElementById("speakFeedbackBtn").disabled = true;
+      }
+      voiceBtn.addEventListener("click", () => {
+        const status = document.getElementById("voiceStatus");
+        const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (activeRecognition) {
+          stopVoiceInput();
+          voiceBtn.textContent = "Start voice input";
+          status.textContent = "Voice input stopped.";
+          return;
+        }
+        if (!Recognition) {
+          status.textContent = "Voice input is not supported here; type your response instead.";
+          return;
+        }
+        const recognition = new Recognition();
+        activeRecognition = recognition;
+        let finalTranscript = "";
+        const existingText = teachResponse.trim();
+        recognition.lang = "en-US";
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.onresult = event => {
+          let interimTranscript = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            if (event.results[i].isFinal) finalTranscript += transcript + " ";
+            else interimTranscript += transcript;
+          }
+          teachResponse = [existingText, finalTranscript, interimTranscript].filter(Boolean).join(" ").trim();
+          responseEl.value = teachResponse;
+        };
+        recognition.onerror = event => {
+          status.textContent = `Voice input error (${event.error}). You can continue by typing.`;
+          activeRecognition = null;
+          voiceBtn.textContent = "Start voice input";
+        };
+        recognition.onend = () => {
+          if (activeRecognition === recognition) activeRecognition = null;
+          voiceBtn.textContent = "Start voice input";
+          if (!status.textContent.startsWith("Voice input error")) status.textContent = "Voice input ended.";
+        };
+        try {
+          recognition.start();
+          voiceBtn.textContent = "Stop voice input";
+          status.textContent = "Listening…";
+        } catch (error) {
+          activeRecognition = null;
+          status.textContent = `Could not start voice input: ${error.message}`;
+        }
+      });
+      document.getElementById("feedbackBtn").addEventListener("click", () => {
+        stopVoiceInput();
+        teachResponse = responseEl.value;
+        if (!teachResponse.trim()) {
+          teachFeedback = "Start by explaining the idea in your own words. You can type or use voice input.";
+        } else if (practiceType === "instructor") {
+          checkedTeachingCriteria = new Set(
+            [...containerEl.querySelectorAll("[data-criterion]:checked")].map(input => input.dataset.criterion)
+          );
+          const unchecked = instructorRubric.filter(([id]) => !checkedTeachingCriteria.has(id)).map(([, label]) => label);
+          teachFeedback = unchecked.length
+            ? `Consider revisiting these teaching elements: ${unchecked.join(" ")} This checklist is self-assessed; it does not evaluate technical accuracy.`
+            : "You checked each teaching element. Compare your technical explanation with the reference answer and current FAA/aircraft sources; this self-check does not grade correctness.";
+        } else {
+          teachFeedback = teachResponse.trim().split(/\s+/).length < 8
+            ? "Your explanation is brief. Add the key concept, when it applies, why it matters, and any important limitation."
+            : "Explanation submitted. Compare it with the reference answer: check the key concept, when it applies, why it matters, and any stated limitations. This is not a technical-accuracy score.";
+        }
+        render();
+      });
+      document.getElementById("referenceBtn").addEventListener("click", () => {
+        stopVoiceInput();
+        teachResponse = responseEl.value;
+        showLessonAnswer = !showLessonAnswer;
+        render();
+      });
+      document.getElementById("previousLessonBtn").addEventListener("click", () => stepLesson(-1));
+      document.getElementById("nextLessonBtn").addEventListener("click", () => stepLesson(1));
+    }
+
+    function stepLesson(delta) {
+      const list = lessonItems();
+      if (!list.length) return;
+      stopVoiceInput();
+      lessonIndex = (lessonIndex + delta + list.length) % list.length;
+      teachResponse = "";
+      teachFeedback = null;
+      showLessonAnswer = false;
+      checkedTeachingCriteria.clear();
+      render();
     }
 
     function setMark(id, state) {
@@ -141,17 +370,24 @@
     }
 
     function render() {
-      const list = filteredItems();
+      const list = mode === "teach" ? lessonItems() : filteredItems();
       if (index >= list.length) index = 0;
+      if (lessonIndex >= list.length) lessonIndex = 0;
 
       const mastered = list.filter(i => progress[itemId(i)] === "MASTERED").length;
       const review = list.filter(i => progress[itemId(i)] === "REVIEW").length;
       statsEl.innerHTML =
         `<span>${list.length} matching • ${mastered} mastered • ${review} need study</span>` +
-        (mode === "focus" && list.length ? `<span>Question ${index + 1} of ${list.length}</span>` : "");
+        (mode === "focus" && list.length ? `<span>Question ${index + 1} of ${list.length}</span>` : "") +
+        (mode === "teach" && list.length ? `<span>Lesson ${lessonIndex + 1} of ${list.length}</span>` : "");
 
       if (!list.length) {
         containerEl.innerHTML = `<p class="source">No questions match those filters.</p>`;
+        return;
+      }
+
+      if (mode === "teach") {
+        renderTeach(list);
         return;
       }
 
@@ -201,8 +437,34 @@
       }
     }
 
-    focusBtn.addEventListener("click", () => { mode = "focus"; focusBtn.classList.add("active"); gridBtn.classList.remove("active"); showAnswer = false; render(); });
-    gridBtn.addEventListener("click", () => { mode = "grid"; gridBtn.classList.add("active"); focusBtn.classList.remove("active"); render(); });
+    focusBtn.addEventListener("click", () => {
+      stopVoiceInput();
+      mode = "focus";
+      focusBtn.classList.add("active");
+      gridBtn.classList.remove("active");
+      teachBtn.classList.remove("active");
+      voiceNoticeEl.hidden = true;
+      showAnswer = false;
+      render();
+    });
+    gridBtn.addEventListener("click", () => {
+      stopVoiceInput();
+      mode = "grid";
+      gridBtn.classList.add("active");
+      focusBtn.classList.remove("active");
+      teachBtn.classList.remove("active");
+      voiceNoticeEl.hidden = true;
+      render();
+    });
+    teachBtn.addEventListener("click", () => {
+      stopVoiceInput();
+      mode = "teach";
+      teachBtn.classList.add("active");
+      focusBtn.classList.remove("active");
+      gridBtn.classList.remove("active");
+      voiceNoticeEl.hidden = false;
+      render();
+    });
     autoBtn.addEventListener("click", () => {
       autoAdvance = !autoAdvance;
       autoBtn.classList.toggle("active", autoAdvance);
@@ -221,7 +483,13 @@
 
     [levelEl, catEl, statusEl, searchEl].forEach(el => el.addEventListener("input", () => {
       index = 0;
+      lessonIndex = 0;
       showAnswer = false;
+      teachResponse = "";
+      teachFeedback = null;
+      showLessonAnswer = false;
+      checkedTeachingCriteria.clear();
+      stopVoiceInput();
       render();
     }));
 
