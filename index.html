@@ -5,26 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Pilot Study Guide (PPL–MEI)</title>
   <style>
-    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; }
-    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
-    header { padding: 1.5rem; border-bottom: 1px solid #334155; }
-    main { max-width: 960px; margin: 0 auto; padding: 1.5rem; display: grid; gap: 1rem; }
-    .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-    select, input, button { padding: 0.55rem 0.75rem; border-radius: 0.5rem; border: 1px solid #475569; background: var(--card); color: var(--text); }
-    button { cursor: pointer; border-color: var(--accent); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; }
-    .card { background: var(--card); border: 1px solid #334155; border-radius: 0.75rem; padding: 1rem; }
-    .meta { color: var(--accent); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; }
-    .source { color: var(--muted); font-size: 0.85rem; margin-top: 0.5rem; }
-    .answer { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed #475569; display: none; }
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --ok: #22c55e; --warn: #f59e0b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); }
+    header { padding: 1.25rem 1.5rem; border-bottom: 1px solid #334155; }
+    header h1 { margin: 0 0 0.25rem; font-size: 1.5rem; }
+    main { max-width: 1100px; margin: 0 auto; padding: 1.25rem 1.5rem 3rem; display: grid; gap: 1rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    select, input, button { padding: 0.55rem 0.75rem; border-radius: 0.5rem; border: 1px solid #475569; background: var(--card); color: var(--text); font-size: 0.9rem; }
+    input[type="search"] { flex: 1 1 220px; }
+    button { cursor: pointer; }
+    button:hover { border-color: var(--accent); }
+    .stats { color: var(--muted); font-size: 0.85rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+    .card { background: var(--card); border: 1px solid #334155; border-radius: 0.75rem; padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+    .card.mastered { border-color: var(--ok); }
+    .card.review { border-color: var(--warn); }
+    .meta { color: var(--accent); font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
+    .card h3 { margin: 0; font-size: 1rem; }
+    .card p { margin: 0; line-height: 1.45; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.25rem; }
+    .actions button { font-size: 0.8rem; padding: 0.4rem 0.6rem; }
+    .answer { margin-top: 0.5rem; padding-top: 0.6rem; border-top: 1px dashed #475569; display: none; line-height: 1.45; color: #e2e8f0; }
     .answer.show { display: block; }
+    .source { color: var(--muted); font-size: 0.8rem; }
   </style>
 </head>
 <body>
   <header>
     <h1>Pilot Study Guide (PPL → MEI)</h1>
-    <p class="source">Grounded in FAA-approved references: PHAK, IFHB, AFM/POH, and ACS/PTS oral areas.</p>
+    <p class="source">FAA-approved general study topics (PHAK, AFH, IFHB, AIH, IPH, 14 CFR). Aircraft-specific POH/AFM modules can be added later.</p>
   </header>
+
   <main>
     <div class="controls">
       <select id="levelFilter">
@@ -36,101 +48,117 @@
         <option value="CFII">CFII</option>
         <option value="MEI">Multi-Engine (MEI)</option>
       </select>
-      <select id="sourceFilter">
-        <option value="ALL">All Sources</option>
-        <option value="PHAK">PHAK</option>
-        <option value="IFHB">IFHB</option>
-        <option value="AFM/POH">AFM / POH</option>
-        <option value="FAA-H-8083-3">Airplane Flying Handbook</option>
+      <select id="categoryFilter">
+        <option value="ALL">All Categories</option>
       </select>
-      <input id="searchInput" type="search" placeholder="Search topics (e.g., Vmc, precession, glideslope)..." />
-      <button id="revealAll" type="button">Toggle All Answers</button>
+      <select id="statusFilter">
+        <option value="ALL">All Progress</option>
+        <option value="REVIEW">Needs Review</option>
+        <option value="MASTERED">Mastered</option>
+        <option value="UNSEEN">Unmarked</option>
+      </select>
+      <input id="searchInput" type="search" placeholder="Search topic, acronym, FAR..." />
+      <button id="shuffleBtn" type="button">Shuffle</button>
+      <button id="revealAllBtn" type="button">Toggle All Answers</button>
     </div>
+
+    <div id="stats" class="stats">Loading study bank...</div>
     <div id="cards" class="grid"></div>
   </main>
 
   <script>
-    // Starter seed items; replace/expand with data/study-items.json once your repo grows.
-    const STUDY_ITEMS = [
-      {
-        level: "PPL",
-        source: "PHAK",
-        topic: "Aerodynamics — Load Factor & Stall Speed",
-        prompt: "How does bank angle affect stall speed in coordinated level flight?",
-        answer: "Stall speed increases proportionally to the square root of load factor (Vs_banked = Vs * sqrt(n)). At 60° bank (2G), stall speed rises ~41%."
-      },
-      {
-        level: "IR",
-        source: "IFHB",
-        topic: "Instrument Approaches — WAAS / LPV vs. ILS",
-        prompt: "What is the primary guidance difference between an LPV approach and an ILS?",
-        answer: "LPV uses SBAS/WAAS satellite angular vertical guidance (deciding on DA), whereas ILS uses ground-based VHF localizer and UHF glideslope transmitters."
-      },
-      {
-        level: "CPL",
-        source: "AFM/POH",
-        topic: "Systems & Limitations — Complex / High-Performance",
-        prompt: "What oral items should you verify from the specific AFM/POH before a commercial checkride?",
-        answer: "V-speeds, fuel/oil capacities and unusable fuel, electrical/hydraulic limitations, gear/flap operating speeds, and abnormal/emergency checklists."
-      },
-      {
-        level: "CFI",
-        source: "FAA-H-8083-3",
-        topic: "Instructional Knowledge — Risk Management",
-        prompt: "How do you bridge rote regulatory recall into PIC aeronautical decision-making during debriefs?",
-        answer: "Have the student state the underlying hazard, mitigations, and personal minimums for the exact scenario before reviewing maneuvers."
-      },
-      {
-        level: "CFII",
-        source: "IFHB",
-        topic: "Partial Panel — Scan & Attitude Control",
-        prompt: "What changes in your primary pitch/bank instruments if the attitude indicator fails?",
-        answer: "Shift pitch emphasis to altimeter/VSI/ASI trends and bank emphasis to turn coordinator/heading indicator with disciplined crosscheck intervals."
-      },
-      {
-        level: "MEI",
-        source: "AFM/POH",
-        topic: "One-Engine Inoperative — Vmc Factors",
-        prompt: "Name four factors from the AFM/POH and multi-engine training that increase Vmc.",
-        answer: "Weight forward/aft CG effects (verify exact AFM), aft CG reduces directional stability, gear/flaps retracted vs. extended, and bank angle away from operative engine."
-      }
-    ];
+    const STORAGE_KEY = "pilot_study_progress_v1";
+    let items = [];
+    let progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    let showAll = false;
 
     const cardsEl = document.getElementById("cards");
+    const statsEl = document.getElementById("stats");
     const levelEl = document.getElementById("levelFilter");
-    const sourceEl = document.getElementById("sourceFilter");
+    const catEl = document.getElementById("categoryFilter");
+    const statusEl = document.getElementById("statusFilter");
     const searchEl = document.getElementById("searchInput");
-    let showAll = false;
+
+    const itemId = (item) => `${item.level}|${item.topic}`;
+
+    function saveProgress(id, state) {
+      if (progress[id] === state) delete progress[id];
+      else progress[id] = state;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      render();
+    }
+
+    function populateCategories() {
+      const cats = [...new Set(items.map(i => i.category).filter(Boolean))].sort();
+      catEl.innerHTML = `<option value="ALL">All Categories</option>` +
+        cats.map(c => `<option value="${c}">${c}</option>`).join("");
+    }
 
     function render() {
       const lvl = levelEl.value;
-      const src = sourceEl.value;
+      const cat = catEl.value;
+      const st = statusEl.value;
       const q = searchEl.value.trim().toLowerCase();
 
-      const filtered = STUDY_ITEMS.filter(item =>
-        (lvl === "ALL" || item.level === lvl) &&
-        (src === "ALL" || item.source === src) &&
-        (!q || `${item.topic} ${item.prompt} ${item.answer}`.toLowerCase().includes(q))
-      );
+      const filtered = items.filter(item => {
+        const state = progress[itemId(item)] || "UNSEEN";
+        return (lvl === "ALL" || item.level === lvl) &&
+          (cat === "ALL" || item.category === cat) &&
+          (st === "ALL" || state === st) &&
+          (!q || `${item.level} ${item.category} ${item.source} ${item.topic} ${item.prompt} ${item.answer}`.toLowerCase().includes(q));
+      });
 
-      cardsEl.innerHTML = filtered.map((item, idx) => `
-        <article class="card">
-          <div class="meta">${item.level} • ${item.source}</div>
-          <h3>${item.topic}</h3>
-          <p>${item.prompt}</p>
-          <button type="button" onclick="document.getElementById('ans-${idx}').classList.toggle('show')">Show Answer</button>
-          <div id="ans-${idx}" class="answer ${showAll ? "show" : ""}">${item.answer}</div>
-        </article>
-      `).join("") || "<p>No matching study items.</p>";
+      const masteredCount = filtered.filter(i => progress[itemId(i)] === "MASTERED").length;
+      statsEl.textContent = `Showing ${filtered.length} of ${items.length} cards • ${masteredCount} mastered in this view`;
+
+      cardsEl.innerHTML = filtered.map((item, idx) => {
+        const id = itemId(item);
+        const state = progress[id] || "";
+        const cardClass = state === "MASTERED" ? "mastered" : state === "REVIEW" ? "review" : "";
+        return `
+          <article class="card ${cardClass}">
+            <div class="meta">${item.level} • ${item.category || "General"} • ${item.source}</div>
+            <h3>${item.topic}</h3>
+            <p>${item.prompt}</p>
+            <div class="actions">
+              <button type="button" onclick="document.getElementById('ans-${idx}').classList.toggle('show')">Show/Hide Answer</button>
+              <button type="button" onclick="saveProgress('${id.replace(/'/g, "\\'")}', 'MASTERED')">${state === "MASTERED" ? "✓ Mastered" : "Got It"}</button>
+              <button type="button" onclick="saveProgress('${id.replace(/'/g, "\\'")}', 'REVIEW')">${state === "REVIEW" ? "⚑ Reviewing" : "Review"}</button>
+            </div>
+            <div id="ans-${idx}" class="answer ${showAll ? "show" : ""}">${item.answer}</div>
+          </article>
+        `;
+      }).join("") || `<p class="stats">No matching study cards.</p>`;
     }
 
-    [levelEl, sourceEl, searchEl].forEach(el => el.addEventListener("input", render));
-    document.getElementById("revealAll").addEventListener("click", () => {
+    document.getElementById("shuffleBtn").addEventListener("click", () => {
+      for (let i = items.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [items[i], items[j]] = [items[j], items[i]];
+      }
+      render();
+    });
+
+    document.getElementById("revealAllBtn").addEventListener("click", () => {
       showAll = !showAll;
       render();
     });
 
-    render();
+    [levelEl, catEl, statusEl, searchEl].forEach(el => el.addEventListener("input", render));
+
+    fetch("./data/study-items.json")
+      .then(res => {
+        if (!res.ok) throw new Error("Could not load data/study-items.json");
+        return res.json();
+      })
+      .then(data => {
+        items = data;
+        populateCategories();
+        render();
+      })
+      .catch(err => {
+        statsEl.textContent = err.message + " (make sure data/study-items.json is committed in your repo).";
+      });
   </script>
 </body>
 </html>
