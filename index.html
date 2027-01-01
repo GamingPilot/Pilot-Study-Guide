@@ -25,6 +25,7 @@
     .stats { color: var(--muted); font-size: 0.85rem; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; }
     .focus-wrap { max-width: 780px; width: 100%; margin: 0 auto; display: grid; gap: 0.9rem; }
     .card { background: var(--card); border: 1px solid #334155; border-radius: 0.85rem; padding: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; }
+    .focus-wrap .card { min-height: 270px; }
     .card.mastered { border-color: var(--ok); }
     .card.review { border-color: var(--warn); }
     .meta { color: var(--accent); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; }
@@ -89,201 +90,30 @@
   </main>
 
   <script>
-    const STORAGE_KEY = "pilot_study_progress_v1";
-    const STOPWORDS = new Set(["the","and","for","with","from","that","this","into","when","what","which","are","is","was","were","be","been","to","of","in","on","at","by","an","as","or","it","not","each","more","less","than","after","before","during","over","under"]);
-    let items = [];
-    let progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    let viewMode = "focus";
-    let answerMode = "flashcard";
-    let autoAdvance = false;
-    let index = 0;
-    let showAnswer = false;
-    let mcCache = {};
-    let typedState = {};
-
-    const containerEl = document.getElementById("container");
-    const statsEl = document.getElementById("stats");
-    const answerModeEl = document.getElementById("answerMode");
-    const levelEl = document.getElementById("levelFilter");
-    const catEl = document.getElementById("categoryFilter");
-    const statusEl = document.getElementById("statusFilter");
-    const searchEl = document.getElementById("searchInput");
-    const focusBtn = document.getElementById("focusBtn");
-    const gridBtn = document.getElementById("gridBtn");
-    const autoBtn = document.getElementById("autoBtn");
-
-    const itemId = (item) => `${item.level}\vert{}${item.topic}`;
-    const esc = (str) => String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-    const norm = (str) => String(str || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
-
-    function levenshtein(a, b) {
-      const m = a.length, n = b.length;
-      const dp = Array.from({ length: m + 1 }, (_, i) => [i]);
-      for (let j = 1; j <= n; j++) dp[0][j] = j;
-      for (let i = 1; i <= m; i++) {
-        for (let j = 1; j <= n; j++) {
-          dp[i][j] = a[i - 1] === b[j - 1]
-            ? dp[i - 1][j - 1]
-            : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
-        }
-      }
-      return dp[m][n];
-    }
-
-    function tokenMatches(userTok, targetTok) {
-      if (userTok === targetTok) return true;
-      if (targetTok.length >= 4 && userTok.startsWith(targetTok.slice(0, 4))) return true;
-      const dist = levenshtein(userTok, targetTok);
-      const maxLen = Math.max(userTok.length, targetTok.length);
-      return maxLen >= 4 && dist <= Math.max(1, Math.floor(maxLen * 0.3));
-    }
-
-    function gradeTypedAnswer(item, userInput) {
-      const userNorm = norm(userInput);
-      const ansNorm = norm(item.answer);
-      if (!userNorm) return { verdict: "bad", label: "Enter an answer to check.", score: 0 };
-
-      const userTokens = userNorm.split(" ").filter(t => t.length > 1 && !STOPWORDS.has(t));
-      const explicitKeywords = Array.isArray(item.keywords) && item.keywords.length ? item.keywords.map(norm) : null;
-
-      if (explicitKeywords) {
-        let hits = 0;
-        const matched = [];
-        for (const kw of explicitKeywords) {
-          const kwTokens = kw.split(" ").filter(Boolean);
-          const found = userNorm.includes(kw) || kwTokens.every(kt => userTokens.some(ut => tokenMatches(ut, kt)));
-          if (found) { hits++; matched.push(kw); }
-        }
-        const ratio = hits / explicitKeywords.length;
-        if (ratio >= 0.5 || hits >= 2) {
-          return { verdict: "good", label: `Close enough (${hits}/${explicitKeywords.length} key concepts matched:${matched.join(", ")}).`, score: ratio };
-        }
-        if (hits === 1) {
-          return { verdict: "partial", label: `Partial match (${matched.join(", ")}). Review the full FAA answer below.`, score: ratio };
-        }
-        return { verdict: "bad", label: "Not quite—compare your answer against the FAA reference below.", score: 0 };
-      }
-
-      const ansTokens = [...new Set(ansNorm.split(" ").filter(t => t.length > 2 && !STOPWORDS.has(t)))];
-      const matched = ansTokens.filter(at => userTokens.some(ut => tokenMatches(ut, at)));
-      const ratio = ansTokens.length ? matched.length / ansTokens.length : 0;
-      const substringHit = ansNorm.includes(userNorm) && userNorm.length >= 10;
-
-      if (substringHit || ratio >= 0.35 || matched.length >= 4) {
-        return { verdict: "good", label: `Close enough (${matched.length} key terms matched).`, score: ratio };
-      }
-      if (ratio >= 0.18 || matched.length >= 2) {
-        return { verdict: "partial", label: `Partial match (${matched.slice(0, 5).join(", ")}).`, score: ratio };
-      }
-      return { verdict: "bad", label: "Low match—check the full answer below.", score: ratio };
-    }
-
-    function getMcOptions(item) {
-      const id = itemId(item);
-      if (mcCache[id]) return mcCache[id];
-
-      const pool = items.filter(x => itemId(x) !== id);
-      pool.sort((a, b) => {
-        const aScore = (a.level === item.level ? 2 : 0) + (a.category === item.category ? 1 : 0);
-        const bScore = (b.level === item.level ? 2 : 0) + (b.category === item.category ? 1 : 0);
-        return bScore - aScore + (Math.random() - 0.5);
-      });
-
-      const distractors = pool.slice(0, 3).map(x => x.answer);
-      const options = [item.answer, ...distractors]
-        .map((text, i) => ({ text, correct: i === 0 }))
-        .sort(() => Math.random() - 0.5);
-
-      mcCache[id] = options;
-      return options;
-    }
-
-    function filteredItems() {
-      const lvl = levelEl.value;
-      const cat = catEl.value;
-      const st = statusEl.value;
-      const q = searchEl.value.trim().toLowerCase();
-
-      return items.filter(item => {
-        const state = progress[itemId(item)] || "UNSEEN";
-        return (lvl === "ALL" || item.level === lvl) &&
-          (cat === "ALL" || item.category === cat) &&
-          (st === "ALL" || state === st) &&
-          (!q || `${item.level}${item.category} ${item.source}${item.topic} ${item.prompt}${item.answer}`.toLowerCase().includes(q));
-      });
-    }
-
-    function setMark(id, state, force = false) {
-      if (!force && progress[id] === state) delete progress[id];
-      else progress[id] = state;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
-
-      if (viewMode === "focus" && autoAdvance) {
-        const list = filteredItems();
-        showAnswer = false;
-        if (list.length && index >= list.length) index = list.length - 1;
-        else if (list.length && statusEl.value === "ALL") index = (index + 1) % list.length;
-      }
-      render();
-    }
-
-    function step(delta) {
-      const list = filteredItems();
-      if (!list.length) return;
-      index = (index + delta + list.length) % list.length;
-      showAnswer = false;
-      render();
-    }
-
-    function populateCategories() {
-      const cats = [...new Set(items.map(i => i.category).filter(Boolean))].sort();
-      catEl.innerHTML = `<option value="ALL">All Categories</option>` +
-        cats.map(c => `<option value="${c}">${c}</option>`).join(""); }  function pickMc(id, isCorrect, optIdx) { mcCache[id].picked = optIdx; showAnswer = true; setMark(id, isCorrect ? "MASTERED" : "REVIEW", true); }  function submitTyped(id) { const item = items.find(x => itemId(x) === id); const inputEl = document.getElementById("typed-input"); if (!item \vert{}\vert{} !inputEl) return; const result = gradeTypedAnswer(item, inputEl.value); typedState[id] = { text: inputEl.value, result }; showAnswer = true; setMark(id, result.verdict === "good" ? "MASTERED" : "REVIEW", true); }  function render() { const list = filteredItems(); if (index >= list.length) index = 0;  const mastered = list.filter(i => progress[itemId(i)] === "MASTERED").length; const review = list.filter(i => progress[itemId(i)] === "REVIEW").length; statsEl.innerHTML = `<span>${list.length} matching • ${mastered} mastered • ${review} need study</span>` +
-        (viewMode === "focus" && list.length ? `<span>Question ${index + 1} of${list.length}</span>` : "");
-
-      if (!list.length) {
-        containerEl.innerHTML = `<p class="source">No questions match those filters.</p>`;
-        return;
-      }
-
-      if (viewMode === "focus") {
-        const item = list[index];
-        const id = itemId(item);
-        const state = progress[id] || "";
-        const cls = state === "MASTERED" ? "mastered" : state === "REVIEW" ? "review" : "";
-        let interactiveHtml = "";
-
-        if (answerMode === "mc") {
-          const opts = getMcOptions(item);
-          const picked = opts.picked;
-          interactiveHtml = `<div class="mc-options">` + opts.map((o, i) => {
-            let optCls = "mc-opt";
-            if (picked !== undefined) {
-              if (o.correct) optCls += " correct";
-              else if (i === picked) optCls += " wrong";
-            }
-            return `<button type="button" class="${optCls}" onclick="pickMc('${esc(id)}', ${o.correct},${i})">${String.fromCharCode(65 + i)}.${o.text}</button>`;
-          }).join("") + `</div>`;
-        } else if (answerMode === "typed") {
-          const prev = typedState[id];
-          interactiveHtml = `
-            <textarea id="typed-input" placeholder="Type your answer (key concepts & minor typos are fine)...">${prev ? prev.text : ""}</textarea>
-            <div class="actions">
-              <button type="button" onclick="submitTyped('${esc(id)}')">Check Answer & Reveal</button>
-            </div>
-            ${prev ? `<div class="feedback ${prev.result.verdict}">${prev.result.label}</div>` : ""}
-          `;
-        }
-
-        containerEl.innerHTML = `
-          <div class="focus-wrap">
-            <article class="card ${cls}">
-              <div class="meta">${item.level} • ${item.category \vert{}\vert{} "General"} • ${item.source}</div>
-              <h2>${item.topic}</h2>
-              <p>${item.prompt}</p>${interactiveHtml}
-              <div class="actions">
-                <button type="button" onclick="showAnswer = !showAnswer; render();">${showAnswer ? "Hide FAA Answer" : "Reveal FAA Answer"}</button>
-                <button type="button" class="btn-ok ${state === "MASTERED" ? "selected" : ""}" onclick="setMark('${esc(id)}', 'MASTERED')">${state === "MASTERED" ? "✓ Mastered (click to undo)" : "Mastered"}</button>
-                <button type="button" class="btn-warn ${state === "REVIEW" ? "selected" : ""}" onclick="setMark('${esc(id)}', 'REVIEW')">${state === "REVIEW" ? "⚑ Needs Study (click to undo)" : "Needs Study"}</button>
-              </div>
-              <div class="answer ${show
+    const STUDY_ITEMS = [
+      { level: "PPL", category: "Aerodynamics", source: "PHAK Ch. 4–5", topic: "Four Forces & Unaccelerated Flight", prompt: "In straight-and-level, unaccelerated flight, how do the four forces relate?", answer: "Lift equals weight and thrust equals drag (net force is zero, so velocity and heading remain constant).", keywords: ["lift equals weight", "thrust equals drag", "equilibrium"] },
+      { level: "PPL", category: "Aerodynamics", source: "PHAK Ch. 5", topic: "Left-Turning Tendencies", prompt: "Name the four left-turning tendencies and when each is strongest.", answer: "1) Torque (high power, low airspeed), 2) P-factor (high AOA, descending blade), 3) Spiraling slipstream (high power, low airspeed), 4) Gyroscopic precession (rapid pitch/yaw changes).", keywords: ["high aoa", "high power", "low airspeed", "low speed", "torque", "p-factor", "slipstream", "precession"] },
+      { level: "PPL", category: "Aerodynamics", source: "PHAK Ch. 5", topic: "Load Factor & Stall Speed", prompt: "How does bank angle affect stall speed in level, coordinated flight?", answer: "Stall speed increases with the square root of load factor (Vs_banked = Vs × √n). At 60° bank (2G), stall speed increases by ~41%.", keywords: ["square root", "load factor", "60", "2g", "41"] },
+      { level: "PPL", category: "Aerodynamics", source: "PHAK Ch. 5", topic: "Weight & CG Effects on Stability", prompt: "Compare a forward CG versus an aft CG in terms of stall speed, cruise speed, and stability.", answer: "Forward CG: more stable, higher stall speed, lower cruise speed. Aft CG: less stable, lower stall speed, higher cruise speed, harder stall/spin recovery.", keywords: ["forward", "stable", "aft", "unstable", "stall speed", "cruise"] },
+      { level: "PPL", category: "Regulations", source: "14 CFR § 61.113", topic: "Private Pilot Privileges & Pro-Rata Share", prompt: "When may a private pilot accept money for a flight?", answer: "Only when sharing operating expenses no less than pro rata with passengers with a common purpose, or under specific exceptions (incidental to business, § 91.146 charity, sales demos >200 hrs, glider towing).", keywords: ["pro rata", "common purpose", "operating expenses", "61.113"] },
+      { level: "PPL", category: "Airspace & Weather", source: "PHAK Ch. 15 / § 91.155", topic: "Basic VFR Weather Minimums (Class E)", prompt: "What are Class E VFR minimums below 10,000 ft MSL vs. at/above 10,000 ft MSL?", answer: "Below 10,000 ft: 3 SM, 500 below, 1,000 above, 2,000 horizontal. At/above 10,000 ft: 5 SM, 1,000 below, 1,000 above, 1 SM horizontal.", keywords: ["3 sm", "5 sm", "500", "1000", "2000", "10000"] },
+      { level: "PPL", category: "Weather", source: "PHAK Ch. 12", topic: "Stages of a Thunderstorm", prompt: "What are the three stages of a thunderstorm lifecycle?", answer: "1) Cumulus (updrafts), 2) Mature (updrafts + downdrafts, precipitation—most hazardous), 3) Dissipating (downdrafts).", keywords: ["cumulus", "mature", "dissipating", "updrafts", "downdrafts"] },
+      { level: "PPL", category: "Aeromedical", source: "PHAK Ch. 17", topic: "I'M SAFE Checklist", prompt: "What does the I'M SAFE checklist stand for?", answer: "Illness, Medication, Stress, Alcohol, Fatigue, Emotion (or Eating).", keywords: ["illness", "medication", "stress", "alcohol", "fatigue", "emotion"] },
+      { level: "IR", category: "Instrument Flying", source: "IFHB Ch. 6", topic: "Primary & Supporting Method", prompt: "In straight-and-level constant-airspeed instrument flight, what are the primary instruments for pitch, bank, and power?", answer: "Pitch: Altimeter. Bank: Heading Indicator (or turn coordinator if HI fails). Power: Airspeed Indicator.", keywords: ["altimeter", "heading indicator", "airspeed"] },
+      { level: "IR", category: "Regulations", source: "14 CFR § 61.57(c)", topic: "IFR Currency (6-HITS)", prompt: "What must you log in the preceding 6 calendar months to act as PIC under IFR?", answer: "At least 6 instrument approaches, holding procedures and tasks, and intercepting/tracking courses via electronic nav systems.", keywords: ["6 approaches", "holding", "intercepting", "tracking", "6 calendar"] },
+      { level: "IR", category: "Regulations", source: "14 CFR § 91.169", topic: "Alternate Airport (1-2-3 Rule)", prompt: "When is an alternate airport required on an IFR flight plan?", answer: "If from 1 hour before to 1 hour after ETA, ceilings are < 2,000 ft OR visibility is < 3 SM.", keywords: ["1 hour", "2000", "3 sm", "eta"] },
+      { level: "IR", category: "Regulations", source: "14 CFR § 91.169", topic: "Standard Alternate Weather Minimums", prompt: "What are standard alternate minimums for precision and non-precision approaches?", answer: "Precision: 600 ft ceiling and 2 SM visibility. Non-precision: 800 ft ceiling and 2 SM visibility.", keywords: ["600", "800", "2 sm", "precision", "non-precision"] },
+      { level: "IR", category: "Regulations", source: "14 CFR § 91.185", topic: "Lost Communications (AVE-F & MEA)", prompt: "What route and altitude do you fly during lost comms in IMC?", answer: "Route (AVE-F): Assigned, Vectored, Expected, Filed. Altitude: highest of MEA, Expected, or Assigned.", keywords: ["ave-f", "assigned", "vectored", "expected", "filed", "mea"] },
+      { level: "IR", category: "Approaches", source: "IFHB / IPH", topic: "LPV vs. ILS Guidance", prompt: "What is the main guidance difference between LPV and ILS?", answer: "LPV uses SBAS/WAAS satellite angular vertical guidance to a DA; ILS uses ground-based VHF localizer and UHF glideslope transmitters.", keywords: ["waas", "sbas", "da", "localizer", "glideslope"] },
+      { level: "IR", category: "Holds", source: "IFHB Ch. 10 / AIM", topic: "Holding Entry & Leg Timing", prompt: "Name the three holding entries and standard no-wind inbound leg times.", answer: "Entries: Direct, Teardrop, Parallel. Leg time: 1 min at/below 14,000 ft MSL; 1.5 min above 14,000 ft MSL.", keywords: ["direct", "teardrop", "parallel", "1 minute", "14000"] },
+      { level: "IR", category: "Spatial Disorientation", source: "IFHB Ch. 3", topic: "Vestibular Illusions", prompt: "Explain 'The Leans' and the 'Graveyard Spiral'.", answer: "The Leans: sub-threshold bank followed by quick roll-out feels like banking opposite. Graveyard Spiral: prolonged turn feels level; rolling out feels like turning opposite, tempting re-entry.", keywords: ["leans", "graveyard spiral", "bank", "roll"] },
+      { level: "CPL", category: "Regulations", source: "14 CFR § 61.133 / Part 119", topic: "Common Carriage Elements", prompt: "What are the four elements of common carriage?", answer: "1) Holding out, 2) persons or property, 3) place to place, 4) compensation or hire.", keywords: ["holding out", "compensation", "hire", "place to place"] },
+      { level: "CPL", category: "Aerodynamics", source: "PHAK Ch. 5", topic: "Maneuvering Speed (Va) & Weight", prompt: "Why does Va decrease as aircraft weight decreases?", answer: "Lighter aircraft require less AOA and accelerate faster to limit load factor, so stalling before exceeding limit load factor requires a lower airspeed.", keywords: ["lighter", "lower airspeed", "load factor", "aoa"] },
+      { level: "CPL", category: "Maneuvers", source: "AFH Ch. 9", topic: "Chandelles vs. Lazy Eights", prompt: "Contrast a Chandelle and a Lazy Eight.", answer: "Chandelle: max-performance 180° climbing turn ending just above stall at peak altitude. Lazy Eight: symmetrical energy-management maneuver across two 180° turns.", keywords: ["180", "climbing", "stall", "energy", "symmetrical"] },
+      { level: "CPL", category: "Maneuvers", source: "AFH Ch. 9", topic: "Pivotal Altitude Formula", prompt: "How do you estimate pivotal altitude for eights-on-pylons?", answer: "Pivotal Altitude (AGL) ≈ Groundspeed (knots)² ÷ 11.3 (or mph² ÷ 15).", keywords: ["groundspeed", "11.3", "15", "agl"] },
+      { level: "CPL", category: "Systems", source: "PHAK Ch. 7", topic: "Constant-Speed Propeller Power Changes", prompt: "Why do you increase RPM before manifold pressure and reduce MP before RPM?", answer: "To prevent over-stressing the engine with high manifold pressure at low RPM (detonation/high cylinder pressure).", keywords: ["rpm", "manifold pressure", "detonation", "over-stress"] },
+      { level: "CPL", category: "Operations", source: "14 CFR § 91.211", topic: "Supplemental Oxygen Rules", prompt: "Summarize supplemental O₂ rules at 12,500, 14,000, and 15,000 ft MSL.", answer: "12,500–14,000: crew after 30 min. >14,000: crew continuously. >15,000: oxygen provided to every occupant.", keywords: ["12500", "30 minutes", "14000", "15000", "occupant"] },
+      { level: "CFI", category: "FOI", source: "AIH Ch. 3", topic: "Laws of Learning (REEPIR)", prompt: "Name Thorndike's six Laws of Learning.", answer: "Readiness, Exercise, Effect, Primacy, Intensity, and Recency.", keywords: ["readiness", "exercise", "effect", "primacy", "intensity", "recency"] },
+      { level: "CFI", category: "FOI", source: "AIH Ch. 3", topic: "Cognitive Levels (RUAC)", prompt: "What are the four levels of learning in the cognitive domain?", answer: "Rote, Understanding, Application, and Correlation.", keywords: ["rote", "understanding", "application", "correlation"] },
+      { level: "CFI", category: "FOI", source: "AIH Ch. 1", topic: "Defense Mechanisms", prompt: "List the eight defense mechanisms in the AIH.", answer: "Denial, Repression, Fantasy, Displacement, Rationalization, Compensation, Projection, and Reaction Formation.", keywords: ["denial", "repression", "rationalization", "projection", "compensation"] },
+      { level: "CFI", category: "FOI", source: "AIH Ch. 1", topic: "Maslow's Hierarchy of Needs", prompt: "List Maslow's Hierarchy of Needs from bottom to top.", answer: "Physiological, Safety & Security
