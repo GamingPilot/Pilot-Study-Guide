@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pilot Study Guide (PPL–MEI)</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    header { padding: 1.5rem; border-bottom: 1px solid #334155; }
+    main { max-width: 960px; margin: 0 auto; padding: 1.5rem; display: grid; gap: 1rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    select, input, button { padding: 0.55rem 0.75rem; border-radius: 0.5rem; border: 1px solid #475569; background: var(--card); color: var(--text); }
+    button { cursor: pointer; border-color: var(--accent); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 1rem; }
+    .card { background: var(--card); border: 1px solid #334155; border-radius: 0.75rem; padding: 1rem; }
+    .meta { color: var(--accent); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; }
+    .source { color: var(--muted); font-size: 0.85rem; margin-top: 0.5rem; }
+    .answer { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed #475569; display: none; }
+    .answer.show { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Pilot Study Guide (PPL → MEI)</h1>
+    <p class="source">Grounded in FAA-approved references: PHAK, IFHB, AFM/POH, and ACS/PTS oral areas.</p>
+  </header>
+  <main>
+    <div class="controls">
+      <select id="levelFilter">
+        <option value="ALL">All Levels (PPL–MEI)</option>
+        <option value="PPL">PPL</option>
+        <option value="IR">Instrument (IR)</option>
+        <option value="CPL">Commercial (CPL)</option>
+        <option value="CFI">CFI / FOI</option>
+        <option value="CFII">CFII</option>
+        <option value="MEI">Multi-Engine (MEI)</option>
+      </select>
+      <select id="sourceFilter">
+        <option value="ALL">All Sources</option>
+        <option value="PHAK">PHAK</option>
+        <option value="IFHB">IFHB</option>
+        <option value="AFM/POH">AFM / POH</option>
+        <option value="FAA-H-8083-3">Airplane Flying Handbook</option>
+      </select>
+      <input id="searchInput" type="search" placeholder="Search topics (e.g., Vmc, precession, glideslope)..." />
+      <button id="revealAll" type="button">Toggle All Answers</button>
+    </div>
+    <div id="cards" class="grid"></div>
+  </main>
+
+  <script>
+    // Starter seed items; replace/expand with data/study-items.json once your repo grows.
+    const STUDY_ITEMS = [
+      {
+        level: "PPL",
+        source: "PHAK",
+        topic: "Aerodynamics — Load Factor & Stall Speed",
+        prompt: "How does bank angle affect stall speed in coordinated level flight?",
+        answer: "Stall speed increases proportionally to the square root of load factor (Vs_banked = Vs * sqrt(n)). At 60° bank (2G), stall speed rises ~41%."
+      },
+      {
+        level: "IR",
+        source: "IFHB",
+        topic: "Instrument Approaches — WAAS / LPV vs. ILS",
+        prompt: "What is the primary guidance difference between an LPV approach and an ILS?",
+        answer: "LPV uses SBAS/WAAS satellite angular vertical guidance (deciding on DA), whereas ILS uses ground-based VHF localizer and UHF glideslope transmitters."
+      },
+      {
+        level: "CPL",
+        source: "AFM/POH",
+        topic: "Systems & Limitations — Complex / High-Performance",
+        prompt: "What oral items should you verify from the specific AFM/POH before a commercial checkride?",
+        answer: "V-speeds, fuel/oil capacities and unusable fuel, electrical/hydraulic limitations, gear/flap operating speeds, and abnormal/emergency checklists."
+      },
+      {
+        level: "CFI",
+        source: "FAA-H-8083-3",
+        topic: "Instructional Knowledge — Risk Management",
+        prompt: "How do you bridge rote regulatory recall into PIC aeronautical decision-making during debriefs?",
+        answer: "Have the student state the underlying hazard, mitigations, and personal minimums for the exact scenario before reviewing maneuvers."
+      },
+      {
+        level: "CFII",
+        source: "IFHB",
+        topic: "Partial Panel — Scan & Attitude Control",
+        prompt: "What changes in your primary pitch/bank instruments if the attitude indicator fails?",
+        answer: "Shift pitch emphasis to altimeter/VSI/ASI trends and bank emphasis to turn coordinator/heading indicator with disciplined crosscheck intervals."
+      },
+      {
+        level: "MEI",
+        source: "AFM/POH",
+        topic: "One-Engine Inoperative — Vmc Factors",
+        prompt: "Name four factors from the AFM/POH and multi-engine training that increase Vmc.",
+        answer: "Weight forward/aft CG effects (verify exact AFM), aft CG reduces directional stability, gear/flaps retracted vs. extended, and bank angle away from operative engine."
+      }
+    ];
+
+    const cardsEl = document.getElementById("cards");
+    const levelEl = document.getElementById("levelFilter");
+    const sourceEl = document.getElementById("sourceFilter");
+    const searchEl = document.getElementById("searchInput");
+    let showAll = false;
+
+    function render() {
+      const lvl = levelEl.value;
+      const src = sourceEl.value;
+      const q = searchEl.value.trim().toLowerCase();
+
+      const filtered = STUDY_ITEMS.filter(item =>
+        (lvl === "ALL" || item.level === lvl) &&
+        (src === "ALL" || item.source === src) &&
+        (!q || `${item.topic} ${item.prompt} ${item.answer}`.toLowerCase().includes(q))
+      );
+
+      cardsEl.innerHTML = filtered.map((item, idx) => `
+        <article class="card">
+          <div class="meta">${item.level} • ${item.source}</div>
+          <h3>${item.topic}</h3>
+          <p>${item.prompt}</p>
+          <button type="button" onclick="document.getElementById('ans-${idx}').classList.toggle('show')">Show Answer</button>
+          <div id="ans-${idx}" class="answer ${showAll ? "show" : ""}">${item.answer}</div>
+        </article>
+      `).join("") || "<p>No matching study items.</p>";
+    }
+
+    [levelEl, sourceEl, searchEl].forEach(el => el.addEventListener("input", render));
+    document.getElementById("revealAll").addEventListener("click", () => {
+      showAll = !showAll;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
